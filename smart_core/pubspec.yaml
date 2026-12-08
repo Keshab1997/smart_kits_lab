@@ -1,0 +1,112 @@
+name: smart_core
+description: >-
+  Umbrella package for the Smart Kits family — re-exports every Tier-1 kit
+  behind one import, so an app depends on a single package instead of 28.
+version: 0.1.0
+publish_to: none
+repository: https://github.com/Keshab1997/smart_kits_lab
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+  flutter: '>=3.22.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Tier-1 kits (28) — umbrella git deps, no ref pin.
+  app_pulse_kit:
+    git:
+      url: https://github.com/Keshab1997/app_pulse_kit.git
+  bangla_kit:
+    git:
+      url: https://github.com/Keshab1997/bangla_kit.git
+  local_vault_backup:
+    git:
+      url: https://github.com/Keshab1997/local_vault_backup.git
+  smart_admin_kit:
+    git:
+      url: https://github.com/Keshab1997/smart_admin_kit.git
+  smart_ai_chat_kit:
+    git:
+      url: https://github.com/Keshab1997/smart_ai_chat_kit.git
+  smart_app_lock_kit:
+    git:
+      url: https://github.com/Keshab1997/smart_app_lock_kit.git
+  smart_charts_stats_kit:
+    git:
+      url: https://github.com/Keshab1997/smart_charts_stats_kit.git
+  smart_cloud_sync_kit:
+    git:
+      url: https://github.com/Keshab1997/smart_cloud_sync_kit.git
+  smart_crash_diagnostics_kit:
+    git:
+      url: https://github.com/Keshab1997/smart_crash_diagnostics_kit.git
+  smart_csv_whatsapp_kit:
+    git:
+      url: https://github.com/Keshab1997/smart_csv_whatsapp_kit.git
+  smart_form_inputs_kit:
+    git:
+      url: https://github.com/Keshab1997/smart_form_inputs_kit.git
+  smart_game_hud_kit:
+    git:
+      url: https://github.com/Keshab1997/smart_game_hud_kit.git
+  smart_help_faq_kit:
+    git:
+      url: https://github.com/Keshab1997/smart_help_faq_kit.git
+  smart_image_prep_kit:
+    git:
+      url: https://github.com/Keshab1997/smart_image_prep_kit.git
+  smart_legal_consent_kit:
+    git:
+      url: https://github.com/Keshab1997/smart_legal_consent_kit.git
+  smart_onboarding_kit:
+    git:
+      url: https://github.com/Keshab1997/smart_onboarding_kit.git
+  smart_paywall_pro_kit:
+    git:
+      url: https://github.com/Keshab1997/smart_paywall_pro_kit.git
+  smart_permission_kit:
+    git:
+      url: https://github.com/Keshab1997/smart_permission_kit.git
+  smart_pdf_export_kit:
+    git:
+      url: https://github.com/Keshab1997/smart_pdf_export_kit.git
+  smart_quiz_flashcard_kit:
+    git:
+      url: https://github.com/Keshab1997/smart_quiz_flashcard_kit.git
+  smart_review_feedback:
+    git:
+      url: https://github.com/Keshab1997/smart_review_feedback.git
+  smart_search_filter_kit:
+    git:
+      url: https://github.com/Keshab1997/smart_search_filter_kit.git
+  smart_share_card:
+    git:
+      url: https://github.com/Keshab1997/smart_share_card.git
+  smart_state_views_kit:
+    git:
+      url: https://github.com/Keshab1997/smart_state_views_kit.git
+  smart_streaks_gamify_kit:
+    git:
+      url: https://github.com/Keshab1997/smart_streaks_gamify_kit.git
+  smart_supabase_kit:
+    git:
+      url: https://github.com/Keshab1997/smart_supabase_kit.git
+  smart_upi_qr_kit:
+    git:
+      url: https://github.com/Keshab1997/smart_upi_qr_kit.git
+  smart_voice_speech_kit:
+    git:
+      url: https://github.com/Keshab1997/smart_voice_speech_kit.git
+
+  # Only for the smoke test (SharedPreferences-backed kit).
+  shared_preferences: ^2.3.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true

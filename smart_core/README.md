@@ -1,0 +1,126 @@
+# smart_core
+
+Umbrella package for the **Smart Kits** family. One dependency, one import,
+28 Tier-1 Flutter kits.
+
+```yaml
+dependencies:
+  smart_core:
+    git:
+      url: https://github.com/Keshab1997/smart_kits_lab.git
+      path: smart_core
+```
+
+```dart
+import 'package:smart_core/smart_core.dart';
+```
+
+Every kit's public API becomes available through that single import — no
+`package:bangla_kit/bangla_kit.dart` lines scattered through your app.
+
+- Version: `0.1.0`
+- SDK: Dart `>=3.4.0 <4.0.0`, Flutter `>=3.22.0`
+- `publish_to: none` — this package ships by git/path, never to pub.dev
+
+## What's inside — 28 Tier-1 kits
+
+| # | Kit | Umbrella export |
+|---|---|---|
+| 1 | `app_pulse_kit` | ✅ |
+| 2 | `bangla_kit` | ✅ |
+| 3 | `local_vault_backup` | ✅ |
+| 4 | `smart_admin_kit` | ✅ |
+| 5 | `smart_ai_chat_kit` | ✅ |
+| 6 | `smart_app_lock_kit` | ✅ |
+| 7 | `smart_charts_stats_kit` | ✅ |
+| 8 | `smart_cloud_sync_kit` | ✅ |
+| 9 | `smart_crash_diagnostics_kit` | ✅ |
+| 10 | `smart_csv_whatsapp_kit` | ✅ |
+| 11 | `smart_form_inputs_kit` | ✅ |
+| 12 | `smart_game_hud_kit` | ✅ |
+| 13 | `smart_help_faq_kit` | ✅ |
+| 14 | `smart_image_prep_kit` | ✅ |
+| 15 | `smart_legal_consent_kit` | ✅ |
+| 16 | `smart_onboarding_kit` | ✅ |
+| 17 | `smart_paywall_pro_kit` | ✅ |
+| 18 | `smart_permission_kit` | ✅ |
+| 19 | `smart_pdf_export_kit` | ✅ |
+| 20 | `smart_quiz_flashcard_kit` | ✅ |
+| 21 | `smart_review_feedback` | ✅ |
+| 22 | `smart_search_filter_kit` | ✅ |
+| 23 | `smart_share_card` | ✅ |
+| 24 | `smart_state_views_kit` | ✅ |
+| 25 | `smart_streaks_gamify_kit` | ✅ |
+| 26 | `smart_supabase_kit` | ✅ |
+| 27 | `smart_upi_qr_kit` | ✅ |
+| 28 | `smart_voice_speech_kit` | ✅ |
+
+All 28 are pulled as **git dependencies** (`https://github.com/Keshab1997/<kit>.git`,
+no `ref` pin — each umbrella resolves to the kits' `main`). The export line for
+each one is `export 'package:<kit>/<kit>.dart';`.
+
+## Not re-exported
+
+**No kit is hidden.** A pre-scan found zero symbol collisions across the 28
+Tier-1 libraries, and `flutter analyze` confirms it — so the barrel re-exports
+every kit in full, with no `hide` clauses.
+
+**Tier-2 kits are deliberately excluded** — depend on them directly when you
+need them:
+
+`admin_api_key_manager` · `smart_ad_kit` · `smart_app_updater_kit` ·
+`smart_firebase_kit` · `smart_notify_kit` · `smart_ocr_ai_bridge`
+
+## SharedPreferences
+
+`smart_core` adds `shared_preferences: ^2.3.2` as a direct dependency because
+the smoke test drives a SharedPreferences-backed kit
+(`smart_streaks_gamify_kit`) end to end. Your app initializes it as usual:
+
+```dart
+SharedPreferences.setMockInitialValues({}); // tests
+final prefs = await SharedPreferences.getInstance(); // app
+```
+
+## Smoke test — what it proves
+
+`test/smart_core_smoke_test.dart` imports **only** `package:smart_core/smart_core.dart`
+and checks:
+
+1. **Exports resolve** — a representative symbol per kit family is reachable
+   from the single import (BanglaDigits, BanglaDate, ChartValueFormatter,
+   ChartBarDatum, SmartValidators, SmartQueryMatcher, StateViewStrings,
+   ChartStrings, SmartAsyncStatus, IndianCurrency).
+2. **bangla_kit → smart_form_inputs_kit** — `৫০০` written by bangla_kit parses
+   back to `500` via `BanglaDigitCodec` and passes `SmartValidators.positiveAmount`.
+3. **bangla_kit → smart_charts_stats_kit** — Indian currency grouping and
+   Bengali compact-currency agree (`₹১,২৫,০০০`, `₹১.৩লাখ`).
+4. **smart_search_filter_kit → smart_state_views_kit** — ranked search results
+   fold into `SmartAsyncState.data`, no-hits into `SmartAsyncState.empty`.
+5. **smart_streaks_gamify_kit** — a SharedPreferences-backed streak survives a
+   controller reload (mock prefs via `SharedPreferences.setMockInitialValues`).
+6. **Widgets build** — `SmartEmptyStateView`, `SmartBarChart` and a
+   `TextFormField` validated by `SmartValidators` all render together.
+
+Run it:
+
+```bash
+cd smart_core
+flutter pub get
+flutter analyze                                   # clean
+flutter test --fail-fast test/smart_core_smoke_test.dart
+```
+
+## Design notes
+
+- **Umbrella, not a wrapper.** Nothing is re-implemented here; `smart_core`
+  only re-exports. Fixes belong in the individual kit repos.
+- **No version pinning.** Each `pub get` resolves the kits' current `main`, so
+  the umbrella stays compatible with the kit fleet without churn. Reproducible
+  builds get a `pubspec.lock` — commit it where reproducibility matters.
+- **Apps can still import a kit directly** for a narrower dependency graph; the
+  umbrella just removes the 28-line boilerplate.
+
+## License
+
+Internal Smart Kits fleet package — `publish_to: none`.
