@@ -1,0 +1,47 @@
+name: Flutter CI
+
+on:
+  workflow_dispatch:
+
+jobs:
+  package:
+    name: ${{ matrix.package }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [smart_core, lab_app]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check package presence
+        id: presence
+        run: |
+          if [ -f "${{ matrix.package }}/pubspec.yaml" ]; then
+            echo "have=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "have=false" >> "$GITHUB_OUTPUT"
+            echo "${{ matrix.package }}/pubspec.yaml not present yet — skipping"
+          fi
+
+      - name: Set up Flutter
+        if: steps.presence.outputs.have == 'true'
+        uses: subosito/flutter-action@v3
+        with:
+          channel: stable
+          cache: true
+
+      - name: flutter pub get
+        if: steps.presence.outputs.have == 'true'
+        working-directory: ${{ matrix.package }}
+        run: flutter pub get
+
+      - name: flutter analyze --fatal-infos
+        if: steps.presence.outputs.have == 'true'
+        working-directory: ${{ matrix.package }}
+        run: flutter analyze --fatal-infos
+
+      - name: flutter test
+        if: steps.presence.outputs.have == 'true'
+        working-directory: ${{ matrix.package }}
+        run: flutter test

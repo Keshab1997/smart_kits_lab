@@ -1,0 +1,22 @@
+# Dart / Flutter
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+coverage/
+pubspec.lock
+
+# Secrets never enter git (fast.py push also guards these)
+.env*
+secrets/
+*.jks
+*.keystore
+*.pem
+*.key
+*.p12
+*.pfx
+
+# OS noise
+.DS_Store
