@@ -29,6 +29,17 @@ once, in CI — before any app sees it.
   `admin_api_key_manager`, `smart_ad_kit`, `smart_app_updater_kit`,
   `smart_firebase_kit`, `smart_notify_kit`, `smart_ocr_ai_bridge`.
 
+## Registry notes
+
+- **`admin_api_key_manager` is legacy.** It is superseded by
+  [`ai_key_hub`](https://github.com/Keshab1997/ai_key_hub) (private repo) —
+  the central Supabase AI-key proxy with Dart clients `client_dart`
+  (package `ai_key_hub_client`), `client_flutter_chat` and
+  `client_flutter_ocr`. **New apps wire `ai_key_hub`, never
+  `admin_api_key_manager`.** ai_key_hub is infrastructure, not a kit: it
+  does not fit the pins schema (subdirectory package, `path:` git dep) and
+  stays a direct dependency, like `flutter-builder`-style tooling.
+
 ## Adopt in an app
 
 ```yaml
