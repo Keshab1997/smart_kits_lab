@@ -309,7 +309,8 @@ def build(kits: list, offline: bool, timeout: int,
         note = "" if how in ("main", "cache") else f" (branch `{how}`)"
         entries.append({**kit, "status": "OK", "reason": note,
                         "symbols": symbols, "files": files})
-        print(f"  ok   {kit['package']}: {len(symbols)} symbols / {files} files")
+        print(f"  ok   {kit['package']}: {len(symbols)} symbols / {files} files",
+              file=sys.stderr)
 
     total_symbols = sum(len(e["symbols"]) for e in entries)
     covered = sum(1 for e in entries if e["symbols"])
