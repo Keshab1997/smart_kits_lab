@@ -23,6 +23,7 @@ secrets/
 # Python tooling
 __pycache__/
 *.pyc
+.adoption_cache/
 
 # OS noise
 .DS_Store
