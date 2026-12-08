@@ -9,30 +9,34 @@ Scanned from `tool/app_inventory.json` · classified against `tool/kit_pins.json
 
 ## Scoreboard
 
-| app | branch | verdict | on smart_core | kit deps left | tier-1 | tier-2 | unknown |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `khoroch-diary` | `main` | **MIGRATED** | yes | 0 | 0 | 0 | 0 |
-| `ai-teacher` | `main` | **SMART_CORE_READY** | – | 25 | 22 | 2 | 1 |
-| `karmopath` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 |
-| `quizbaaz` | `main` | **TIER2_ONLY** | – | 2 | 0 | 2 | 0 |
-| `SpeakEasy` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 |
-| `GrammarBondhu` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 |
-| `metro-dash` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 |
-| `kolkata-taxi-rush` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 |
-| `ink-fight` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 |
-| `secret-calculator` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 |
-| `docify` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 |
-| `prescription-scanner` | `main` | **NO_PUBSPEC** | – | 0 | 0 | 0 | 0 |
-| `AI-Image-Scan` | `master` | **NO_KITS** | – | 0 | 0 | 0 | 0 |
-| `image-to-text-flutter` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 |
-| `ReplyMate-AI` | `main` | **TIER2_ONLY** | – | 1 | 0 | 1 | 0 |
-| `keepit` | `main` | **NO_PUBSPEC** | – | 0 | 0 | 0 | 0 |
-| `app-remover` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 |
-| `spendstory` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 |
-| `classbondhu-student-planner` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 |
-| `flutter-app-starter` | `main` | **MIGRATED** | yes | 0 | 0 | 0 | 0 |
+| app | branch | verdict | on smart_core | kit deps left | tier-1 | tier-2 | unknown | keep direct |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `khoroch-diary` | `main` | **MIGRATED** | yes | 0 | 0 | 0 | 0 | 0 |
+| `ai-teacher` | `main` | **SMART_CORE_READY** | – | 24 | 22 | 2 | 0 | 1 |
+| `karmopath` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 | 0 |
+| `quizbaaz` | `main` | **TIER2_ONLY** | – | 2 | 0 | 2 | 0 | 0 |
+| `SpeakEasy` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 | 0 |
+| `GrammarBondhu` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 | 0 |
+| `metro-dash` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 | 0 |
+| `kolkata-taxi-rush` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 | 0 |
+| `ink-fight` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 | 0 |
+| `secret-calculator` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 | 0 |
+| `docify` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 | 0 |
+| `prescription-scanner` | `main` | **NO_PUBSPEC** | – | 0 | 0 | 0 | 0 | 0 |
+| `AI-Image-Scan` | `master` | **NO_KITS** | – | 0 | 0 | 0 | 0 | 0 |
+| `image-to-text-flutter` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 | 0 |
+| `ReplyMate-AI` | `main` | **TIER2_ONLY** | – | 1 | 0 | 1 | 0 | 0 |
+| `keepit` | `main` | **NO_PUBSPEC** | – | 0 | 0 | 0 | 0 | 0 |
+| `app-remover` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 | 0 |
+| `spendstory` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 | 0 |
+| `classbondhu-student-planner` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 | 0 |
+| `flutter-app-starter` | `main` | **MIGRATED** | yes | 0 | 0 | 0 | 0 | 0 |
 
-Verdicts: `MIGRATED` already depends on the `smart_core` umbrella (remaining kit deps shown in *kit deps left*) · `SMART_CORE_READY` ≥1 Tier-1 dep · `TIER2_ONLY` only Tier-2/unknown Keshab1997 deps · `NO_KITS` pubspec has no kit dep · `NO_PUBSPEC` HTTP 404 · `UNREACHABLE` network failure after one retry.
+Verdicts: `MIGRATED` already depends on the `smart_core` umbrella (remaining kit deps shown in *kit deps left*) · `SMART_CORE_READY` ≥1 Tier-1 dep · `TIER2_ONLY` only Tier-2 / keep-direct Keshab1997 deps · `NO_KITS` pubspec has no kit dep · `NO_PUBSPEC` HTTP 404 · `UNREACHABLE` network failure after one retry.
+
+Dependency buckets: **migrates to smart_core** (Tier-1 pin) · **stays direct** (Tier-2 pin) · **hub client — keep direct** — `https://github.com/Keshab1997/ai_key_hub.git` (package `ai_key_hub_client`, a subdirectory package): infrastructure, never pinned and never re-exported by `smart_core`, so it always stays a direct dependency and is *not* a missing pin · **unknown — candidate pin** (any other Keshab1997 git dep not in `tool/kit_pins.json`).
+
+`ai_key_hub` supersedes `admin_api_key_manager` for admin/API keys; the latter stays a Tier-2 pin for apps that still use it.
 
 ## Per-app detail
 
@@ -50,7 +54,7 @@ Nothing to paste — the umbrella is already a dependency. Remaining kit deps ab
 
 | package | source | action | ref |
 | --- | --- | --- | --- |
-| `ai_key_hub_client` | `Keshab1997/ai_key_hub` (`client_dart`) | unknown — candidate pin | `main` |
+| `ai_key_hub_client` | `Keshab1997/ai_key_hub` (`client_dart`) | hub client — keep direct | `main` |
 | `app_pulse_kit` | `Keshab1997/app_pulse_kit` | migrates to smart_core | `main` |
 | `bangla_kit` | `Keshab1997/bangla_kit` | migrates to smart_core | `main` |
 | `local_vault_backup` | `Keshab1997/local_vault_backup` | migrates to smart_core | `main` |
@@ -111,10 +115,10 @@ Delete these 22 Tier-1 blocks (now covered by `smart_core`):
   smart_voice_speech_kit:  # Keshab1997/smart_voice_speech_kit
 ```
 
-Keep these 1 unverified Keshab1997 dep — not in `tool/kit_pins.json`, so no `smart_core` equivalent exists yet:
+Keep 1 hub-client dep as-is — infrastructure, not a kit; `smart_core` never re-exports it:
 
 ```yaml
-  ai_key_hub_client:  # Keshab1997/ai_key_hub (path: client_dart)
+  ai_key_hub_client:  # Keshab1997/ai_key_hub (path: client_dart) — hub client — keep direct
 ```
 
 ### `karmopath` — **NO_KITS**

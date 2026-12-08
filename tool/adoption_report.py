@@ -7,8 +7,14 @@ and classifies each Keshab1997 git dependency against tool/kit_pins.json:
 
   tier-1 pin              -> migrates to smart_core
   tier-2 pin              -> stays direct
+  ai_key_hub (Keshab1997) -> hub client — keep direct  (infrastructure, not a kit)
   unknown Keshab1997 dep  -> unknown — candidate pin
   any other dependency    -> ignored
+
+`Keshab1997/ai_key_hub` is infrastructure, not a kit: it ships a subdirectory
+package (`path: client_dart`, package `ai_key_hub_client`) and is never
+re-exported by `smart_core`. It is classified as its own bucket so it is never
+reported as an unvetted "candidate pin".
 
 Writes docs/ADOPTION.md: one summary line, then a per-app section with the kit
 deps found, a verdict, and a ready-to-paste pubspec snippet.
@@ -65,6 +71,13 @@ ORDER = (MIGRATED, READY, TIER2_ONLY, NO_KITS, NO_PUBSPEC, UNREACHABLE)
 
 # any of these in a resolved dependency body means the umbrella is in place
 UMBRELLA_MARKERS = ("smart_core", "smart_kits_lab")
+
+# Infrastructure repos that are deliberately NOT kits: never pinned, never
+# re-exported, always kept as a direct dependency. Keyed by repo name.
+KEEP_DIRECT_REPOS = {
+    "ai_key_hub": "hub client — keep direct",
+}
+KEEP_DIRECT_ACTION = "hub client — keep direct"
 
 MAX_FETCH_ERRORS = 3          # consecutive hard failures -> stop hammering the network
 UNREACHABLE_CACHE_TTL = 900   # seconds a cached failure stays valid in --offline runs
@@ -279,7 +292,9 @@ def classify(body: str, pins: dict) -> dict:
         else:
             continue
 
-        if repo_name in pins["tier1"]:
+        if repo_name in KEEP_DIRECT_REPOS:
+            bucket, pin = "keep_direct", None
+        elif repo_name in pins["tier1"]:
             bucket, pin = "tier1", pins["by_package"][repo_name]
         elif repo_name in pins["tier2"]:
             bucket, pin = "tier2", pins["by_package"][repo_name]
@@ -299,6 +314,7 @@ def classify(body: str, pins: dict) -> dict:
 def snippet_for(app: dict, found: dict) -> list:
     t1 = [f for f in found.values() if f["bucket"] == "tier1"]
     unk = [f for f in found.values() if f["bucket"] == "unknown"]
+    keep = [f for f in found.values() if f["bucket"] == "keep_direct"]
     lines = ["```yaml", "dependencies:", "  smart_core:"]
     if app.get("is_lab_app"):
         lines.append("    path: smart_core")
@@ -328,6 +344,15 @@ def snippet_for(app: dict, found: dict) -> list:
             suffix = f" (path: {f['path']})" if f.get("path") else ""
             lines.append(f"  {f['dep']}:  # {f['repo']}{suffix}")
         lines.append("```")
+    if keep:
+        lines += ["", f"Keep {len(keep)} hub-client "
+                  f"dep{'' if len(keep) == 1 else 's'} as-is — infrastructure, "
+                  "not a kit; `smart_core` never re-exports it:"]
+        lines += ["", "```yaml"]
+        for f in sorted(keep, key=lambda f: f["dep"]):
+            suffix = f" (path: {f['path']})" if f.get("path") else ""
+            lines.append(f"  {f['dep']}:  # {f['repo']}{suffix} — {KEEP_DIRECT_ACTION}")
+        lines.append("```")
     return lines
 
 
@@ -351,6 +376,7 @@ def build_report(apps: list, pins: dict, results: dict) -> str:
         t1 = [f for f in found.values() if f["bucket"] == "tier1"]
         t2 = [f for f in found.values() if f["bucket"] == "tier2"]
         unk = [f for f in found.values() if f["bucket"] == "unknown"]
+        keep = [f for f in found.values() if f["bucket"] == "keep_direct"]
         if umbrella:
             verdict = MIGRATED
             note = (f"Already on `{umbrella}` — "
@@ -358,15 +384,22 @@ def build_report(apps: list, pins: dict, results: dict) -> str:
                     f"{'' if len(t1) == 1 else 's'}"
                     + (", safe to delete" if t1 else "") + ".")
         else:
-            verdict = READY if t1 else (TIER2_ONLY if t2 else NO_KITS)
+            # A "keep direct" dep is settled infrastructure, not a missing pin:
+            # it must not drag an app into TIER2_ONLY or look like a gap.
+            verdict = READY if t1 else (
+                TIER2_ONLY if (t2 or keep) else NO_KITS)
             note = ""
             if not found:
                 note = "No Keshab1997 kit git dependency in `pubspec.yaml`."
             elif unk and not t1:
                 note = "Only unknown Keshab1997 deps — pin them first " \
                        "(`tool/kit_pins.json`)."
+            elif keep and not t1 and not t2:
+                note = ("Infrastructure only: "
+                        + ", ".join(f"`{f['dep']}` ({f['repo']})" for f in keep)
+                        + " — kept direct by design, nothing to migrate.")
         rows.append({**app, "verdict": verdict, "found": found, "umbrella": umbrella,
-                     "t1": t1, "t2": t2, "unk": unk, "note": note})
+                     "t1": t1, "t2": t2, "unk": unk, "keep": keep, "note": note})
 
     fetchable = [r for r in rows if r["verdict"] not in (NO_PUBSPEC, UNREACHABLE)]
     migrated = [r for r in rows if r["verdict"] == MIGRATED]
@@ -391,20 +424,32 @@ def build_report(apps: list, pins: dict, results: dict) -> str:
     # scoreboard
     a("## Scoreboard")
     a("")
-    a("| app | branch | verdict | on smart_core | kit deps left | tier-1 | tier-2 | unknown |")
-    a("| --- | --- | --- | --- | --- | --- | --- | --- |")
+    a("| app | branch | verdict | on smart_core | kit deps left | tier-1 | "
+      "tier-2 | unknown | keep direct |")
+    a("| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     for r in rows:
         left = len(r.get("t1", [])) + len(r.get("t2", [])) + len(r.get("unk", []))
         a(f"| `{r['repo']}` | `{r['branch']}` | **{r['verdict']}** | "
           f"{'yes' if r.get('umbrella') else '–'} | {left} | "
           f"{len(r.get('t1', []))} | {len(r.get('t2', []))} | "
-          f"{len(r.get('unk', []))} |")
+          f"{len(r.get('unk', []))} | {len(r.get('keep', []))} |")
     a("")
     a("Verdicts: `MIGRATED` already depends on the `smart_core` umbrella "
       "(remaining kit deps shown in *kit deps left*) · `SMART_CORE_READY` ≥1 "
-      "Tier-1 dep · `TIER2_ONLY` only Tier-2/unknown "
-      "Keshab1997 deps · `NO_KITS` pubspec has no kit dep · `NO_PUBSPEC` HTTP 404 · "
+      "Tier-1 dep · `TIER2_ONLY` only Tier-2 / keep-direct Keshab1997 deps · "
+      "`NO_KITS` pubspec has no kit dep · `NO_PUBSPEC` HTTP 404 · "
       "`UNREACHABLE` network failure after one retry.")
+    a("")
+    a("Dependency buckets: **migrates to smart_core** (Tier-1 pin) · **stays "
+      "direct** (Tier-2 pin) · **hub client — keep direct** — "
+      "`https://github.com/Keshab1997/ai_key_hub.git` (package "
+      "`ai_key_hub_client`, a subdirectory package): infrastructure, never "
+      "pinned and never re-exported by `smart_core`, so it always stays a "
+      "direct dependency and is *not* a missing pin · **unknown — candidate "
+      "pin** (any other Keshab1997 git dep not in `tool/kit_pins.json`).")
+    a("")
+    a("`ai_key_hub` supersedes `admin_api_key_manager` for admin/API keys; the "
+      "latter stays a Tier-2 pin for apps that still use it.")
     a("")
 
     # per-app sections, inventory order
@@ -424,6 +469,7 @@ def build_report(apps: list, pins: dict, results: dict) -> str:
             a("| --- | --- | --- | --- |")
             action = {"tier1": "migrates to smart_core",
                       "tier2": "stays direct",
+                      "keep_direct": KEEP_DIRECT_ACTION,
                       "unknown": "unknown — candidate pin"}
             for f in sorted(found.values(), key=lambda f: f["dep"]):
                 path = f" (`{f['path']}`)" if f.get("path") else ""
@@ -435,7 +481,8 @@ def build_report(apps: list, pins: dict, results: dict) -> str:
               "Remaining kit deps above still resolve directly (Tier-2 keeps "
               "them for native setup; leftover Tier-1 entries can be deleted).")
             a("")
-        if r["verdict"] in (READY, TIER2_ONLY):
+        if r["verdict"] in (READY, TIER2_ONLY) and (
+                r.get("t1") or r.get("t2")):
             out.extend(snippet_for(r, found))
             a("")
     a("---")
