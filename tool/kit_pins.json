@@ -1,0 +1,276 @@
+{
+  "kits": [
+    {
+      "package": "app_pulse_kit",
+      "repo": "Keshab1997/app_pulse_kit",
+      "tier": 1,
+      "main_lib": "lib/app_pulse_kit.dart",
+      "deps_class": "light",
+      "version": "0.1.0"
+    },
+    {
+      "package": "bangla_kit",
+      "repo": "Keshab1997/bangla_kit",
+      "tier": 1,
+      "main_lib": "lib/bangla_kit.dart",
+      "deps_class": "pure",
+      "version": "0.1.0"
+    },
+    {
+      "package": "local_vault_backup",
+      "repo": "Keshab1997/local_vault_backup",
+      "tier": 1,
+      "main_lib": "lib/local_vault_backup.dart",
+      "deps_class": "light",
+      "version": "0.1.0"
+    },
+    {
+      "package": "smart_admin_kit",
+      "repo": "Keshab1997/smart_admin_kit",
+      "tier": 1,
+      "main_lib": "lib/smart_admin_kit.dart",
+      "deps_class": "light",
+      "version": "0.1.0"
+    },
+    {
+      "package": "smart_ai_chat_kit",
+      "repo": "Keshab1997/smart_ai_chat_kit",
+      "tier": 1,
+      "main_lib": "lib/smart_ai_chat_kit.dart",
+      "deps_class": "light",
+      "version": "0.1.0"
+    },
+    {
+      "package": "smart_app_lock_kit",
+      "repo": "Keshab1997/smart_app_lock_kit",
+      "tier": 1,
+      "main_lib": "lib/smart_app_lock_kit.dart",
+      "deps_class": "light",
+      "version": "0.1.0"
+    },
+    {
+      "package": "smart_charts_stats_kit",
+      "repo": "Keshab1997/smart_charts_stats_kit",
+      "tier": 1,
+      "main_lib": "lib/smart_charts_stats_kit.dart",
+      "deps_class": "pure",
+      "version": "0.1.0"
+    },
+    {
+      "package": "smart_cloud_sync_kit",
+      "repo": "Keshab1997/smart_cloud_sync_kit",
+      "tier": 1,
+      "main_lib": "lib/smart_cloud_sync_kit.dart",
+      "deps_class": "light",
+      "version": "0.1.0"
+    },
+    {
+      "package": "smart_crash_diagnostics_kit",
+      "repo": "Keshab1997/smart_crash_diagnostics_kit",
+      "tier": 1,
+      "main_lib": "lib/smart_crash_diagnostics_kit.dart",
+      "deps_class": "light",
+      "version": "0.1.0"
+    },
+    {
+      "package": "smart_csv_whatsapp_kit",
+      "repo": "Keshab1997/smart_csv_whatsapp_kit",
+      "tier": 1,
+      "main_lib": "lib/smart_csv_whatsapp_kit.dart",
+      "deps_class": "pure",
+      "version": "0.1.0"
+    },
+    {
+      "package": "smart_form_inputs_kit",
+      "repo": "Keshab1997/smart_form_inputs_kit",
+      "tier": 1,
+      "main_lib": "lib/smart_form_inputs_kit.dart",
+      "deps_class": "pure",
+      "version": "0.1.0"
+    },
+    {
+      "package": "smart_game_hud_kit",
+      "repo": "Keshab1997/smart_game_hud_kit",
+      "tier": 1,
+      "main_lib": "lib/smart_game_hud_kit.dart",
+      "deps_class": "light",
+      "version": "0.1.0"
+    },
+    {
+      "package": "smart_help_faq_kit",
+      "repo": "Keshab1997/smart_help_faq_kit",
+      "tier": 1,
+      "main_lib": "lib/smart_help_faq_kit.dart",
+      "deps_class": "light",
+      "version": "0.1.0"
+    },
+    {
+      "package": "smart_image_prep_kit",
+      "repo": "Keshab1997/smart_image_prep_kit",
+      "tier": 1,
+      "main_lib": "lib/smart_image_prep_kit.dart",
+      "deps_class": "light",
+      "version": "0.1.0"
+    },
+    {
+      "package": "smart_legal_consent_kit",
+      "repo": "Keshab1997/smart_legal_consent_kit",
+      "tier": 1,
+      "main_lib": "lib/smart_legal_consent_kit.dart",
+      "deps_class": "light",
+      "version": "0.1.0"
+    },
+    {
+      "package": "smart_onboarding_kit",
+      "repo": "Keshab1997/smart_onboarding_kit",
+      "tier": 1,
+      "main_lib": "lib/smart_onboarding_kit.dart",
+      "deps_class": "light",
+      "version": "0.1.0"
+    },
+    {
+      "package": "smart_paywall_pro_kit",
+      "repo": "Keshab1997/smart_paywall_pro_kit",
+      "tier": 1,
+      "main_lib": "lib/smart_paywall_pro_kit.dart",
+      "deps_class": "light",
+      "version": "0.1.0"
+    },
+    {
+      "package": "smart_pdf_export_kit",
+      "repo": "Keshab1997/smart_pdf_export_kit",
+      "tier": 1,
+      "main_lib": "lib/smart_pdf_export_kit.dart",
+      "deps_class": "light",
+      "version": "0.1.0"
+    },
+    {
+      "package": "smart_permission_kit",
+      "repo": "Keshab1997/smart_permission_kit",
+      "tier": 1,
+      "main_lib": "lib/smart_permission_kit.dart",
+      "deps_class": "light",
+      "version": "0.1.0"
+    },
+    {
+      "package": "smart_quiz_flashcard_kit",
+      "repo": "Keshab1997/smart_quiz_flashcard_kit",
+      "tier": 1,
+      "main_lib": "lib/smart_quiz_flashcard_kit.dart",
+      "deps_class": "light",
+      "version": "0.1.0"
+    },
+    {
+      "package": "smart_review_feedback",
+      "repo": "Keshab1997/smart_review_feedback",
+      "tier": 1,
+      "main_lib": "lib/smart_review_feedback.dart",
+      "deps_class": "light",
+      "version": "0.1.0"
+    },
+    {
+      "package": "smart_search_filter_kit",
+      "repo": "Keshab1997/smart_search_filter_kit",
+      "tier": 1,
+      "main_lib": "lib/smart_search_filter_kit.dart",
+      "deps_class": "light",
+      "version": "0.1.0"
+    },
+    {
+      "package": "smart_share_card",
+      "repo": "Keshab1997/smart_share_card",
+      "tier": 1,
+      "main_lib": "lib/smart_share_card.dart",
+      "deps_class": "pure",
+      "version": "0.1.0"
+    },
+    {
+      "package": "smart_state_views_kit",
+      "repo": "Keshab1997/smart_state_views_kit",
+      "tier": 1,
+      "main_lib": "lib/smart_state_views_kit.dart",
+      "deps_class": "pure",
+      "version": "0.1.0"
+    },
+    {
+      "package": "smart_streaks_gamify_kit",
+      "repo": "Keshab1997/smart_streaks_gamify_kit",
+      "tier": 1,
+      "main_lib": "lib/smart_streaks_gamify_kit.dart",
+      "deps_class": "light",
+      "version": "0.1.0"
+    },
+    {
+      "package": "smart_supabase_kit",
+      "repo": "Keshab1997/smart_supabase_kit",
+      "tier": 1,
+      "main_lib": "lib/smart_supabase_kit.dart",
+      "deps_class": "light",
+      "version": "0.1.0"
+    },
+    {
+      "package": "smart_upi_qr_kit",
+      "repo": "Keshab1997/smart_upi_qr_kit",
+      "tier": 1,
+      "main_lib": "lib/smart_upi_qr_kit.dart",
+      "deps_class": "light",
+      "version": "0.1.0"
+    },
+    {
+      "package": "smart_voice_speech_kit",
+      "repo": "Keshab1997/smart_voice_speech_kit",
+      "tier": 1,
+      "main_lib": "lib/smart_voice_speech_kit.dart",
+      "deps_class": "light",
+      "version": "0.1.0"
+    },
+    {
+      "package": "admin_api_key_manager",
+      "repo": "Keshab1997/admin_api_key_manager",
+      "tier": 2,
+      "main_lib": "lib/admin_api_key_manager.dart",
+      "deps_class": "platform",
+      "version": "1.7.3"
+    },
+    {
+      "package": "smart_ad_kit",
+      "repo": "Keshab1997/smart_ad_kit",
+      "tier": 2,
+      "main_lib": "lib/smart_ad_kit.dart",
+      "deps_class": "platform",
+      "version": "0.1.0"
+    },
+    {
+      "package": "smart_app_updater_kit",
+      "repo": "Keshab1997/smart_app_updater_kit",
+      "tier": 2,
+      "main_lib": "lib/smart_app_updater_kit.dart",
+      "deps_class": "platform",
+      "version": "0.1.0"
+    },
+    {
+      "package": "smart_firebase_kit",
+      "repo": "Keshab1997/smart_firebase_kit",
+      "tier": 2,
+      "main_lib": "lib/smart_firebase_kit.dart",
+      "deps_class": "platform",
+      "version": "0.1.0"
+    },
+    {
+      "package": "smart_notify_kit",
+      "repo": "Keshab1997/smart_notify_kit",
+      "tier": 2,
+      "main_lib": "lib/smart_notify_kit.dart",
+      "deps_class": "platform",
+      "version": "0.1.0"
+    },
+    {
+      "package": "smart_ocr_ai_bridge",
+      "repo": "Keshab1997/smart_ocr_ai_bridge",
+      "tier": 2,
+      "main_lib": "lib/smart_ocr_ai_bridge.dart",
+      "deps_class": "platform",
+      "version": "1.1.0"
+    }
+  ]
+}
