@@ -184,7 +184,7 @@ def build(kits: list, offline: bool, timeout: int,
     a = out.append
     a(HEADER)
     a("")
-    a("# KIT_HEALTH — hygiene backlog for the 34 kits")
+    a(f"# KIT_HEALTH — hygiene backlog for the {len(rows)} kits")
     a("")
     a(f"**{len(green)}/{len(rows)} fully green** · "
       f"{failures} fetch failure{'' if failures == 1 else 's'} · "

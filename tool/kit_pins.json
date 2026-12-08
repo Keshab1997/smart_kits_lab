@@ -81,6 +81,14 @@
       "version": "0.1.0"
     },
     {
+      "package": "smart_design_kit",
+      "repo": "Keshab1997/smart_design_kit",
+      "tier": 1,
+      "main_lib": "lib/smart_design_kit.dart",
+      "deps_class": "pure",
+      "version": "0.2.0"
+    },
+    {
       "package": "smart_form_inputs_kit",
       "repo": "Keshab1997/smart_form_inputs_kit",
       "tier": 1,

@@ -5,7 +5,7 @@
 
 Fetchable **18/20** · migrated **2** · smart_core-ready **1** · tier2-only **2**
 
-Scanned from `tool/app_inventory.json` · classified against `tool/kit_pins.json` (28 Tier-1 + 6 Tier-2 pins) · step-by-step instructions in [MIGRATION.md](MIGRATION.md).
+Scanned from `tool/app_inventory.json` · classified against `tool/kit_pins.json` (29 Tier-1 + 6 Tier-2 pins) · step-by-step instructions in [MIGRATION.md](MIGRATION.md).
 
 ## Scoreboard
 

@@ -3,9 +3,9 @@
 <!-- GENERATED FILE — do not edit by hand. Regenerate with:
      python3 tool/gen_catalog.py   (add --fetch to refresh pin versions) -->
 
-Canonical kit registry: **34 kits** — 28 Tier-1 (go through `smart_core`), 6 Tier-2 (always direct).
+Canonical kit registry: **35 kits** — 29 Tier-1 (go through `smart_core`), 6 Tier-2 (always direct).
 
-Registry source: `tool/kit_pins.json`. Umbrella: `smart_core` 0.1.0 — 28 Tier-1 kits pinned.
+Registry source: `tool/kit_pins.json`. Umbrella: `smart_core` 0.1.0 — 29 Tier-1 kits pinned.
 
 `deps_class` — **pure**: nothing beyond `flutter` · **light**: only `shared_preferences`/`url_launcher`/`http`/`crypto`/`package_info_plus`/`in_app_review`/`pdf`/`qr`/`image` · **platform**: anything else (Firebase, ads, notifications, ML Kit, …).
 
@@ -23,6 +23,7 @@ Registry source: `tool/kit_pins.json`. Umbrella: `smart_core` 0.1.0 — 28 Tier-
 | `smart_cloud_sync_kit` | `Keshab1997/smart_cloud_sync_kit` | 1 | light | 0.1.0 | yes |
 | `smart_crash_diagnostics_kit` | `Keshab1997/smart_crash_diagnostics_kit` | 1 | light | 0.1.0 | yes |
 | `smart_csv_whatsapp_kit` | `Keshab1997/smart_csv_whatsapp_kit` | 1 | pure | 0.1.0 | yes |
+| `smart_design_kit` | `Keshab1997/smart_design_kit` | 1 | pure | 0.2.0 | no |
 | `smart_form_inputs_kit` | `Keshab1997/smart_form_inputs_kit` | 1 | pure | 0.1.0 | yes |
 | `smart_game_hud_kit` | `Keshab1997/smart_game_hud_kit` | 1 | light | 0.1.0 | yes |
 | `smart_help_faq_kit` | `Keshab1997/smart_help_faq_kit` | 1 | light | 0.1.0 | yes |
@@ -59,8 +60,8 @@ Registry source: `tool/kit_pins.json`. Umbrella: `smart_core` 0.1.0 — 28 Tier-
 
 ## Totals
 
-- kits: 34 (28 Tier-1 + 6 Tier-2)
-- deps_class `pure`: 6
+- kits: 35 (29 Tier-1 + 6 Tier-2)
+- deps_class `pure`: 7
 - deps_class `light`: 22
 - deps_class `platform`: 6
-- Tier-1 pinned into `smart_core`: 28/28
+- Tier-1 pinned into `smart_core`: 28/29

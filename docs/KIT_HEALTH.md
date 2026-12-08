@@ -1,9 +1,9 @@
 <!-- GENERATED FILE — do not edit by hand. Regenerate with:
      python3 tool/kit_health.py -->
 
-# KIT_HEALTH — hygiene backlog for the 34 kits
+# KIT_HEALTH — hygiene backlog for the 35 kits
 
-**1/34 fully green** · 0 fetch failures · 9 checks per kit
+**1/35 fully green** · 0 fetch failures · 9 checks per kit
 
 Sorted **worst score first** — the top of the table is the backlog. Everything here is repo hygiene (docs, gates, metadata), not API quality: see [KIT_INDEX.md](KIT_INDEX.md) for what each kit actually exports.
 
@@ -11,15 +11,15 @@ Sorted **worst score first** — the top of the table is the backlog. Everything
 
 | check | what it means | passing |
 | --- | --- | --- |
-| `readme` | README.md | 34/34 |
-| `license` | LICENSE | 34/34 |
-| `changelog` | CHANGELOG.md | 34/34 |
-| `agents` | AGENTS.md | 34/34 |
-| `preflight` | tool/preflight.py | 34/34 |
-| `tests` | test/*_test.dart | 34/34 |
-| `ci` | .github/workflows/*.yml | 1/34 |
-| `pubspec` | version+repository+description | 34/34 |
-| `main_lib` | lib/<package>.dart | 34/34 |
+| `readme` | README.md | 35/35 |
+| `license` | LICENSE | 34/35 |
+| `changelog` | CHANGELOG.md | 35/35 |
+| `agents` | AGENTS.md | 34/35 |
+| `preflight` | tool/preflight.py | 35/35 |
+| `tests` | test/*_test.dart | 35/35 |
+| `ci` | .github/workflows/*.yml | 2/35 |
+| `pubspec` | version+repository+description | 35/35 |
+| `main_lib` | lib/<package>.dart | 35/35 |
 
 `pubspec` needs `version:`, `repository:` (or `homepage:`) and `description:`; `main_lib` needs the pinned entrypoint (`lib/<package>.dart`) to exist.
 
@@ -27,6 +27,7 @@ Sorted **worst score first** — the top of the table is the backlog. Everything
 
 | package | tier | score | readme | license | changelog | agents | preflight | tests | ci | pubspec | main_lib | gaps |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `smart_design_kit` | 1 | **7/9** | ✅ | ❌ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | license, agents |
 | `app_pulse_kit` | 1 | **8/9** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ci |
 | `bangla_kit` | 1 | **8/9** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ci |
 | `local_vault_backup` | 1 | **8/9** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ci |
@@ -64,6 +65,8 @@ Sorted **worst score first** — the top of the table is the backlog. Everything
 
 ## Backlog
 
+- **`license`** (LICENSE) — 1 kit: `smart_design_kit`
+- **`agents`** (AGENTS.md) — 1 kit: `smart_design_kit`
 - **`ci`** (.github/workflows/*.yml) — 33 kits: `app_pulse_kit`, `bangla_kit`, `local_vault_backup`, `smart_admin_kit`, `smart_ai_chat_kit`, `smart_app_lock_kit`, `smart_charts_stats_kit`, `smart_cloud_sync_kit`, `smart_crash_diagnostics_kit`, `smart_csv_whatsapp_kit`, `smart_form_inputs_kit`, `smart_game_hud_kit`, `smart_help_faq_kit`, `smart_image_prep_kit`, `smart_legal_consent_kit`, `smart_onboarding_kit`, `smart_paywall_pro_kit`, `smart_pdf_export_kit`, `smart_permission_kit`, `smart_quiz_flashcard_kit`, `smart_review_feedback`, `smart_search_filter_kit`, `smart_share_card`, `smart_state_views_kit`, `smart_streaks_gamify_kit`, `smart_supabase_kit`, `smart_upi_qr_kit`, `smart_voice_speech_kit`, `smart_ad_kit`, `smart_app_updater_kit`, `smart_firebase_kit`, `smart_notify_kit`, `smart_ocr_ai_bridge`
 
 ---

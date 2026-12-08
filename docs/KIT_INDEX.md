@@ -3,11 +3,11 @@
 
 # KIT_INDEX — which kit gives me which class/function
 
-**34 kits** · **436 symbols** · **0 fetch failures**
+**35 kits** · **453 symbols** · **0 fetch failures**
 
 Public top-level API per kit, generated from each repo's `lib/**/*.dart` (tarball of the default branch). Private (`_`) members, members inside classes, and `example/` code are excluded. Tier-1 kits are re-exported by `package:smart_core/smart_core.dart`; Tier-2 kits are **app-level** — depend on them directly. Versions and dependency classes come from `tool/kit_pins.json`; see [VERSION_CATALOG.md](../VERSION_CATALOG.md) for what each kit costs in dependencies and [MIGRATION.md](MIGRATION.md) for moving an app onto `smart_core`.
 
-Jump to: [`app_pulse_kit`](#app-pulse-kit) · [`bangla_kit`](#bangla-kit) · [`local_vault_backup`](#local-vault-backup) · [`smart_admin_kit`](#smart-admin-kit) · [`smart_ai_chat_kit`](#smart-ai-chat-kit) · [`smart_app_lock_kit`](#smart-app-lock-kit) · [`smart_charts_stats_kit`](#smart-charts-stats-kit) · [`smart_cloud_sync_kit`](#smart-cloud-sync-kit) · [`smart_crash_diagnostics_kit`](#smart-crash-diagnostics-kit) · [`smart_csv_whatsapp_kit`](#smart-csv-whatsapp-kit) · [`smart_form_inputs_kit`](#smart-form-inputs-kit) · [`smart_game_hud_kit`](#smart-game-hud-kit) · [`smart_help_faq_kit`](#smart-help-faq-kit) · [`smart_image_prep_kit`](#smart-image-prep-kit) · [`smart_legal_consent_kit`](#smart-legal-consent-kit) · [`smart_onboarding_kit`](#smart-onboarding-kit) · [`smart_paywall_pro_kit`](#smart-paywall-pro-kit) · [`smart_pdf_export_kit`](#smart-pdf-export-kit) · [`smart_permission_kit`](#smart-permission-kit) · [`smart_quiz_flashcard_kit`](#smart-quiz-flashcard-kit) · [`smart_review_feedback`](#smart-review-feedback) · [`smart_search_filter_kit`](#smart-search-filter-kit) · [`smart_share_card`](#smart-share-card) · [`smart_state_views_kit`](#smart-state-views-kit) · [`smart_streaks_gamify_kit`](#smart-streaks-gamify-kit) · [`smart_supabase_kit`](#smart-supabase-kit) · [`smart_upi_qr_kit`](#smart-upi-qr-kit) · [`smart_voice_speech_kit`](#smart-voice-speech-kit) · [`admin_api_key_manager`](#admin-api-key-manager) · [`smart_ad_kit`](#smart-ad-kit) · [`smart_app_updater_kit`](#smart-app-updater-kit) · [`smart_firebase_kit`](#smart-firebase-kit) · [`smart_notify_kit`](#smart-notify-kit) · [`smart_ocr_ai_bridge`](#smart-ocr-ai-bridge)
+Jump to: [`app_pulse_kit`](#app-pulse-kit) · [`bangla_kit`](#bangla-kit) · [`local_vault_backup`](#local-vault-backup) · [`smart_admin_kit`](#smart-admin-kit) · [`smart_ai_chat_kit`](#smart-ai-chat-kit) · [`smart_app_lock_kit`](#smart-app-lock-kit) · [`smart_charts_stats_kit`](#smart-charts-stats-kit) · [`smart_cloud_sync_kit`](#smart-cloud-sync-kit) · [`smart_crash_diagnostics_kit`](#smart-crash-diagnostics-kit) · [`smart_csv_whatsapp_kit`](#smart-csv-whatsapp-kit) · [`smart_design_kit`](#smart-design-kit) · [`smart_form_inputs_kit`](#smart-form-inputs-kit) · [`smart_game_hud_kit`](#smart-game-hud-kit) · [`smart_help_faq_kit`](#smart-help-faq-kit) · [`smart_image_prep_kit`](#smart-image-prep-kit) · [`smart_legal_consent_kit`](#smart-legal-consent-kit) · [`smart_onboarding_kit`](#smart-onboarding-kit) · [`smart_paywall_pro_kit`](#smart-paywall-pro-kit) · [`smart_pdf_export_kit`](#smart-pdf-export-kit) · [`smart_permission_kit`](#smart-permission-kit) · [`smart_quiz_flashcard_kit`](#smart-quiz-flashcard-kit) · [`smart_review_feedback`](#smart-review-feedback) · [`smart_search_filter_kit`](#smart-search-filter-kit) · [`smart_share_card`](#smart-share-card) · [`smart_state_views_kit`](#smart-state-views-kit) · [`smart_streaks_gamify_kit`](#smart-streaks-gamify-kit) · [`smart_supabase_kit`](#smart-supabase-kit) · [`smart_upi_qr_kit`](#smart-upi-qr-kit) · [`smart_voice_speech_kit`](#smart-voice-speech-kit) · [`admin_api_key_manager`](#admin-api-key-manager) · [`smart_ad_kit`](#smart-ad-kit) · [`smart_app_updater_kit`](#smart-app-updater-kit) · [`smart_firebase_kit`](#smart-firebase-kit) · [`smart_notify_kit`](#smart-notify-kit) · [`smart_ocr_ai_bridge`](#smart-ocr-ai-bridge)
 
 ### app_pulse_kit
 
@@ -215,6 +215,30 @@ tier **1** · deps_class **pure** · version **0.1.0** · re-exported by `smart_
 | `SmartCsvCodec` | class |  |
 | `WhatsAppReminderCard` | class |  |
 | `WhatsAppTemplateBuilder` | class |  |
+
+### smart_design_kit
+
+tier **1** · deps_class **pure** · version **0.2.0** · re-exported by `smart_core` · [`Keshab1997/smart_design_kit`](https://github.com/Keshab1997/smart_design_kit)
+
+| symbol | kind | one-line doc |
+| --- | --- | --- |
+| `SmartBadge` | class | A small tonal pill: statuses, counts, eyebrow labels, plan names. |
+| `SmartBadgeSize` | enum | Sizes a [SmartBadge] can take. |
+| `SmartBadgeTone` | enum | Tones a [SmartBadge] can take. |
+| `SmartHeroHeader` | class | A per-preset hero / stat band — the top of a home, onboarding or profile |
+| `SmartPalette` | class | An immutable, fully specified colour palette for one preset at one |
+| `SmartPreset` | enum | The four curated identities shipped with `smart_design_kit`. |
+| `SmartPresetLabel` | extension | Human-readable preset name, for pickers, debug banners and docs. |
+| `SmartSectionTitle` | class | A section header: title, optional subtitle, optional trailing action. |
+| `SmartShape` | class | Corner-radius tokens and ready-made [ShapeBorder]s. |
+| `SmartShapeForPreset` | class | Per-preset radius character, so a preset's shape identity is data rather |
+| `SmartStatTile` | class | A label / value / icon card — the unit of every dashboard and summary row. |
+| `SmartStatTone` | enum | Which preset accent a [SmartStatTile] paints itself with. |
+| `SmartTheme` | class | The single entry point: turn a [SmartPreset] into a Material 3 [ThemeData]. |
+| `SmartThemeDefaults` | class | Package-wide defaults, kept in one place so `SmartTheme` and the widgets |
+| `SmartTokens` | class | Carries the fully resolved [SmartPalette] on the [ThemeData]. |
+| `smartToneColor` | function | The accent colour for [tone] in [palette] — exposed so callers can tint a |
+| `SmartType` | class | The Material 3 type scale, tuned for **Bengali (Bangla) glyphs** and for the |
 
 ### smart_form_inputs_kit
 
@@ -685,4 +709,4 @@ tier **2** · deps_class **platform** · version **1.1.0** · app-level · [`Kes
 
 ---
 
-Generated by `tool/kit_index.py` — 34/34 kits indexed with at least one public symbol. Re-run after any kit release; the index is descriptive, never a substitute for the kit's own README.
+Generated by `tool/kit_index.py` — 35/35 kits indexed with at least one public symbol. Re-run after any kit release; the index is descriptive, never a substitute for the kit's own README.
