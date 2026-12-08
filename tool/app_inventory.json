@@ -1,0 +1,24 @@
+{
+  "apps": [
+    { "repo": "khoroch-diary", "branch": "main" },
+    { "repo": "ai-teacher", "branch": "main" },
+    { "repo": "karmopath", "branch": "main" },
+    { "repo": "quizbaaz", "branch": "main" },
+    { "repo": "SpeakEasy", "branch": "main" },
+    { "repo": "GrammarBondhu", "branch": "main" },
+    { "repo": "metro-dash", "branch": "main" },
+    { "repo": "kolkata-taxi-rush", "branch": "main" },
+    { "repo": "ink-fight", "branch": "main" },
+    { "repo": "secret-calculator", "branch": "main" },
+    { "repo": "docify", "branch": "main" },
+    { "repo": "prescription-scanner", "branch": "main" },
+    { "repo": "AI-Image-Scan", "branch": "master" },
+    { "repo": "image-to-text-flutter", "branch": "main" },
+    { "repo": "ReplyMate-AI", "branch": "main" },
+    { "repo": "keepit", "branch": "main" },
+    { "repo": "app-remover", "branch": "main" },
+    { "repo": "spendstory", "branch": "main" },
+    { "repo": "classbondhu-student-planner", "branch": "main" },
+    { "repo": "flutter-app-starter", "branch": "main" }
+  ]
+}

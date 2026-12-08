@@ -1,0 +1,485 @@
+#!/usr/bin/env python3
+"""Adoption auditor for smart_kits_lab.
+
+Scans every real Flutter app listed in tool/app_inventory.json, fetches its
+pubspec.yaml from https://raw.githubusercontent.com/Keshab1997/<repo>/<branch>/,
+and classifies each Keshab1997 git dependency against tool/kit_pins.json:
+
+  tier-1 pin              -> migrates to smart_core
+  tier-2 pin              -> stays direct
+  unknown Keshab1997 dep  -> unknown — candidate pin
+  any other dependency    -> ignored
+
+Writes docs/ADOPTION.md: one summary line, then a per-app section with the kit
+deps found, a verdict, and a ready-to-paste pubspec snippet.
+
+Verbatim pubspec snippets are only emitted for apps whose pubspec was actually
+fetched — there is no guessing.
+
+Stdlib only. Deterministic: inventory order, no timestamps, LF newlines.
+
+Exit 0 = run completed (NO_PUBSPEC / UNREACHABLE verdicts are data, not errors).
+Exit 1 = real bug: invalid pins/inventory JSON, or unwritable output.
+
+Usage:
+  python3 tool/adoption_report.py             # fetch live, write docs/ADOPTION.md
+  python3 tool/adoption_report.py --offline   # replay cached fetches (no network)
+  python3 tool/adoption_report.py --stdout    # print, do not write
+  python3 tool/adoption_report.py --check     # exit 1 if docs/ADOPTION.md is stale
+  python3 tool/adoption_report.py --cache-dir DIR   # cache location (default .adoption_cache/)
+  python3 tool/adoption_report.py --timeout N       # per-request seconds (default 20)
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import pathlib
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+PINS = ROOT / "tool" / "kit_pins.json"
+INVENTORY = ROOT / "tool" / "app_inventory.json"
+REPORT = ROOT / "docs" / "ADOPTION.md"
+CACHE = ROOT / ".adoption_cache"
+
+RAW = "https://raw.githubusercontent.com/Keshab1997/{repo}/{branch}/pubspec.yaml"
+
+HEADER = (
+    "<!-- GENERATED FILE — do not edit by hand. Regenerate with:\n"
+    "     python3 tool/adoption_report.py -->"
+)
+SOURCE = "tool/app_inventory.json"
+
+# verdicts
+READY = "SMART_CORE_READY"
+TIER2_ONLY = "TIER2_ONLY"
+NO_KITS = "NO_KITS"
+NO_PUBSPEC = "NO_PUBSPEC"
+UNREACHABLE = "UNREACHABLE"
+ORDER = (READY, TIER2_ONLY, NO_KITS, NO_PUBSPEC, UNREACHABLE)
+
+MAX_FETCH_ERRORS = 3          # consecutive hard failures -> stop hammering the network
+UNREACHABLE_CACHE_TTL = 900   # seconds a cached failure stays valid in --offline runs
+
+
+# ------------------------------------------------------------------- loading
+def load_json(path: pathlib.Path, what: str):
+    if not path.is_file():
+        raise SystemExit(f"adoption_report: {what} missing: {path.relative_to(ROOT)}")
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        raise SystemExit(f"adoption_report: invalid {what} JSON — {exc}")
+
+
+def load_pins() -> dict:
+    data = load_json(PINS, "tools/kit_pins.json")
+    kits = data.get("kits")
+    if not isinstance(kits, list) or not kits:
+        raise SystemExit("adoption_report: tool/kit_pins.json has no `kits` list")
+    by_package, tier1, tier2 = {}, set(), set()
+    for kit in kits:
+        for field in ("package", "repo", "tier"):
+            if field not in kit:
+                raise SystemExit(
+                    f"adoption_report: pin {kit.get('package', '?')} missing `{field}`"
+                )
+        by_package[kit["package"]] = kit
+        (tier1 if kit["tier"] == 1 else tier2).add(kit["package"])
+    return {"by_package": by_package, "tier1": tier1, "tier2": tier2,
+            "tier1_missing_versions": sorted(
+                k["package"] for k in kits if k["tier"] == 1 and "version" not in k
+            )}
+
+
+def load_inventory() -> list:
+    data = load_json(INVENTORY, "tool/app_inventory.json")
+    apps = data.get("apps")
+    if not isinstance(apps, list) or not apps:
+        raise SystemExit("adoption_report: tool/app_inventory.json has no `apps` list")
+    out = []
+    for i, app in enumerate(apps):
+        if not isinstance(app, dict) or not str(app.get("repo", "")).strip():
+            raise SystemExit(f"adoption_report: inventory entry #{i} has no `repo`")
+        out.append({"repo": str(app["repo"]).strip(),
+                    "branch": str(app.get("branch") or "main").strip()})
+    return out
+
+
+# -------------------------------------------------------------------- fetch
+def _http_get(url: str, timeout: int) -> tuple[int, str]:
+    """(status, body). status 0 = network/timeout failure."""
+    req = urllib.request.Request(
+        url, headers={"User-Agent": "smart_kits_lab-adoption-auditor"}
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return resp.status, resp.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as exc:
+        return exc.code, ""
+    except Exception:
+        return 0, ""
+
+
+def fetch_pubspec(repo: str, branch: str, timeout: int, cache_dir: pathlib.Path,
+                  use_cache: bool, offline: bool) -> tuple[str, str]:
+    """Returns (status, body) with status in {ok, 404, error}."""
+    cache_file = cache_dir / f"{repo}@{branch}.pubspec.yaml"
+    if use_cache and offline:
+        if cache_file.is_file():
+            return "ok", cache_file.read_text(encoding="utf-8", errors="replace")
+        dead = cache_dir / f"{repo}@{branch}.error"
+        if dead.is_file():
+            return "404" if dead.read_text().startswith("404") else "error", ""
+        return "error", ""
+
+    url = RAW.format(repo=repo, branch=branch)
+    status, body = _http_get(url, timeout)
+    if status == 0:
+        time.sleep(1.0)                                    # one retry only
+        status, body = _http_get(url, timeout)
+
+    if status == 200:
+        if use_cache:
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            cache_file.write_text(body, encoding="utf-8", newline="\n")
+        return "ok", body
+
+    if use_cache:
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        cache_dir.joinpath(f"{repo}@{branch}.error").write_text(
+            f"{status} {int(time.time())}\n", encoding="utf-8"
+        )
+    return ("404" if status == 404 else "error"), ""
+
+
+# ------------------------------------------------------------ pubspec parsing
+def _strip_comment(line: str) -> str:
+    """Drop a trailing `# ...` comment that is not inside quotes."""
+    out, quote = [], None
+    for ch in line:
+        if quote:
+            if ch == quote:
+                quote = None
+        elif ch in "\"'":
+            quote = ch
+        elif ch == "#":
+            break
+        out.append(ch)
+    return "".join(out).rstrip()
+
+
+KEY_LINE = re.compile(r"^(\s*)([A-Za-z_][A-Za-z0-9_]*):(.*)$")
+
+
+def parse_dependencies(text: str, section: str = "dependencies") -> dict:
+    """{name: {key: value}} for every entry directly under `section:`.
+
+    Nested mappings are flattened at any depth, so both
+
+        kit:
+          git:
+            url: https://github.com/Keshab1997/kit.git
+            ref: main
+
+    and the one-line `git: https://...` form land as
+    {"git": "", "url": ..., "ref": ...} / {"git": "https://..."}.
+
+    Only 2-space-indented names are treated as dependencies; deeper keys belong
+    to the dependency body, and `path`/`sdk` overrides stay with their parent.
+    """
+    blocks: dict[str, list] = {}
+    active, current = False, None
+    for raw_line in text.splitlines():
+        line = _strip_comment(raw_line).rstrip()
+        if not line.strip():
+            continue
+        m = KEY_LINE.match(line)
+        indent = len(m.group(1)) if m else 0
+        if indent == 0:
+            current = None
+            active = line.split(":", 1)[0].strip() == section
+            continue
+        if not active:
+            continue
+        if indent == 2 and m:
+            current = m.group(2)
+            blocks[current] = [m.group(3).strip()]
+            continue
+        if current is not None and indent >= 4:
+            blocks[current].append(line.strip())
+
+    deps: dict[str, dict] = {}
+    for name, lines in blocks.items():
+        spec: dict[str, str] = {}
+        for i, ln in enumerate(lines):
+            m = re.match(r"^([A-Za-z_][A-Za-z0-9_]*):(.*)$", ln)
+            if m:
+                key, val = m.group(1), m.group(2).strip().strip("'\"")
+                if key not in spec:
+                    spec[key] = val
+            elif i == 0 and ln:
+                spec["__value__"] = ln.strip("'\"")
+        deps[name] = spec
+    return deps
+
+
+GIT_URL = re.compile(
+    r"github\.com[/:](?P<owner>[A-Za-z0-9_.\-]+)/(?P<repo>[A-Za-z0-9_.\-]+?)(?:\.git)?/?$"
+)
+
+
+def parse_github_url(url: str) -> tuple[str, str] | None:
+    url = url.strip().strip("'\"")
+    m = GIT_URL.search(url)
+    if not m:
+        return None
+    return m.group("owner"), m.group("repo")
+
+
+# ------------------------------------------------------------- classification
+def classify(body: str, pins: dict) -> dict:
+    deps = parse_dependencies(body)
+    found: dict[str, dict] = {}
+    for name, spec in deps.items():
+        blobs = [v for k, v in spec.items() if v]
+        joined = "\n".join(blobs)
+        if "git:" not in joined and "git" not in spec:
+            continue
+        url = spec.get("url") or spec.get("git") or spec.get("__value__", "")
+        parsed = parse_github_url(url) if url else None
+        if parsed and parsed[0] == "Keshab1997":
+            repo_name = parsed[1]
+        elif name in pins["by_package"]:
+            repo_name = name                          # key matches pin, url shaped oddly
+        elif parsed:
+            continue                                  # third-party git host/owner: ignored
+        else:
+            continue
+
+        if repo_name in pins["tier1"]:
+            bucket, pin = "tier1", pins["by_package"][repo_name]
+        elif repo_name in pins["tier2"]:
+            bucket, pin = "tier2", pins["by_package"][repo_name]
+        else:
+            bucket, pin = "unknown", None
+        found[name] = {
+            "dep": name,
+            "repo": f"Keshab1997/{repo_name}",
+            "bucket": bucket,
+            "version": (pin or {}).get("version"),
+            "ref": spec.get("ref") or spec.get("tag") or spec.get("branch") or "main",
+            "path": spec.get("path"),
+        }
+    return found
+
+
+def snippet_for(app: dict, found: dict) -> list:
+    t1 = [f for f in found.values() if f["bucket"] == "tier1"]
+    unk = [f for f in found.values() if f["bucket"] == "unknown"]
+    lines = ["```yaml", "dependencies:", "  smart_core:"]
+    if app.get("is_lab_app"):
+        lines.append("    path: smart_core")
+    else:
+        lines += ["    git:",
+                  "      url: https://github.com/Keshab1997/smart_core.git",
+                  "      ref: main"]
+    lines += ["```", ""]
+
+    if not t1:
+        lines.append("No individual kit dependency block to delete — the "
+                     "`smart_core` line above is additive.")
+        return lines
+
+    lines.append(f"Delete these {len(t1)} Tier-1 "
+                 f"block{'' if len(t1) == 1 else 's'} (now covered by `smart_core`):")
+    lines += ["", "```yaml"]
+    for f in sorted(t1, key=lambda f: f["dep"]):
+        lines.append(f"  {f['dep']}:  # {f['repo']}")
+    lines.append("```")
+    if unk:
+        lines += ["", f"Keep these {len(unk)} unverified Keshab1997 "
+                  f"dep{'' if len(unk) == 1 else 's'} — not in `tool/kit_pins.json`, "
+                  "so no `smart_core` equivalent exists yet:"]
+        lines += ["", "```yaml"]
+        for f in sorted(unk, key=lambda f: f["dep"]):
+            suffix = f" (path: {f['path']})" if f.get("path") else ""
+            lines.append(f"  {f['dep']}:  # {f['repo']}{suffix}")
+        lines.append("```")
+    return lines
+
+
+# ------------------------------------------------------------------ the report
+def build_report(apps: list, pins: dict, results: dict) -> str:
+    rows = []
+    for app in apps:
+        r = results[app["repo"]]
+        kind, body = r["status"], r["body"]
+        if kind == "404":
+            rows.append({**app, "verdict": NO_PUBSPEC, "found": {}, "note":
+                         "pubspec.yaml not at the repo root (HTTP 404)."})
+            continue
+        if kind == "error":
+            rows.append({**app, "verdict": UNREACHABLE, "found": {}, "note":
+                         "fetch failed twice (network error or timeout)."})
+            continue
+        found = classify(body, pins)
+        t1 = [f for f in found.values() if f["bucket"] == "tier1"]
+        t2 = [f for f in found.values() if f["bucket"] == "tier2"]
+        unk = [f for f in found.values() if f["bucket"] == "unknown"]
+        verdict = READY if t1 else (TIER2_ONLY if t2 else NO_KITS)
+        note = ""
+        if not found:
+            note = "No Keshab1997 kit git dependency in `pubspec.yaml`."
+        elif unk and not t1:
+            note = "Only unknown Keshab1997 deps — pin them first (`tool/kit_pins.json`)."
+        rows.append({**app, "verdict": verdict, "found": found,
+                     "t1": t1, "t2": t2, "unk": unk, "note": note})
+
+    fetchable = [r for r in rows if r["verdict"] not in (NO_PUBSPEC, UNREACHABLE)]
+    ready = [r for r in rows if r["verdict"] == READY]
+    t2only = [r for r in rows if r["verdict"] == TIER2_ONLY]
+
+    out: list[str] = []
+    a = out.append
+    a(HEADER)
+    a("")
+    a("# ADOPTION — kit → `smart_core` migration status")
+    a("")
+    a(f"Fetchable **{len(fetchable)}/{len(rows)}** · smart_core-ready "
+      f"**{len(ready)}** · tier2-only **{len(t2only)}**")
+    a("")
+    a(f"Scanned from `{SOURCE}` · classified against `tool/kit_pins.json` "
+      f"({len(pins['tier1'])} Tier-1 + {len(pins['tier2'])} Tier-2 pins) · "
+      "step-by-step instructions in [MIGRATION.md](MIGRATION.md).")
+    a("")
+
+    # scoreboard
+    a("## Scoreboard")
+    a("")
+    a("| app | branch | verdict | tier-1 | tier-2 | unknown |")
+    a("| --- | --- | --- | --- | --- | --- |")
+    for r in rows:
+        a(f"| `{r['repo']}` | `{r['branch']}` | **{r['verdict']}** | "
+          f"{len(r.get('t1', []))} | {len(r.get('t2', []))} | "
+          f"{len(r.get('unk', []))} |")
+    a("")
+    a("Verdicts: `SMART_CORE_READY` ≥1 Tier-1 dep · `TIER2_ONLY` only Tier-2/unknown "
+      "Keshab1997 deps · `NO_KITS` pubspec has no kit dep · `NO_PUBSPEC` HTTP 404 · "
+      "`UNREACHABLE` network failure after one retry.")
+    a("")
+
+    # per-app sections, inventory order
+    a("## Per-app detail")
+    a("")
+    for r in rows:
+        a(f"### `{r['repo']}` — **{r['verdict']}**")
+        a("")
+        a(f"`{RAW.format(repo=r['repo'], branch=r['branch'])}`")
+        a("")
+        if r.get("note"):
+            a(f"_{r['note']}_")
+            a("")
+        found = r.get("found") or {}
+        if found:
+            a("| package | source | action | ref |")
+            a("| --- | --- | --- | --- |")
+            action = {"tier1": "migrates to smart_core",
+                      "tier2": "stays direct",
+                      "unknown": "unknown — candidate pin"}
+            for f in sorted(found.values(), key=lambda f: f["dep"]):
+                path = f" (`{f['path']}`)" if f.get("path") else ""
+                a(f"| `{f['dep']}` | `{f['repo']}`{path} | {action[f['bucket']]} | "
+                  f"`{f['ref']}` |")
+            a("")
+        if r["verdict"] in (READY, TIER2_ONLY):
+            out.extend(snippet_for(r, found))
+            a("")
+    a("---")
+    a("")
+    a("Generated by `tool/adoption_report.py` — re-run it after any app bumps a kit. "
+      "For each `SMART_CORE_READY` app: paste the snippet over its kit git deps, "
+      "delete the listed blocks, rewrite imports to "
+      "`package:smart_core/smart_core.dart`, then `flutter pub get`.")
+    a("")
+    return "\n".join(out)
+
+
+# ---------------------------------------------------------------------- main
+def main(argv: list | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Audit kit adoption across apps")
+    ap.add_argument("--offline", action="store_true",
+                    help="replay cached fetches, no network")
+    ap.add_argument("--stdout", action="store_true", help="print, do not write")
+    ap.add_argument("--check", action="store_true",
+                    help="exit 1 when docs/ADOPTION.md is out of date")
+    ap.add_argument("--cache-dir", default=str(CACHE))
+    ap.add_argument("--no-cache", action="store_true", help="do not read/write cache")
+    ap.add_argument("--timeout", type=int, default=20)
+    args = ap.parse_args(argv)
+
+    pins = load_pins()
+    apps = load_inventory()
+    cache_dir = pathlib.Path(args.cache_dir)
+    use_cache = not args.no_cache
+
+    results: dict[str, dict] = {}
+    hard_fail = 0
+    for app in apps:
+        if hard_fail >= MAX_FETCH_ERRORS:
+            results[app["repo"]] = {"status": "error", "body": ""}
+            print(f"  ! {app['repo']}: skipped (network down)", file=sys.stderr)
+            continue
+        status, body = fetch_pubspec(app["repo"], app["branch"], args.timeout,
+                                     cache_dir, use_cache, args.offline)
+        results[app["repo"]] = {"status": status, "body": body}
+        hard_fail = hard_fail + 1 if status == "error" else 0
+        print(f"  {'ok  ' if status == 'ok' else status:4s} {app['repo']}"
+              f"@{app['branch']}")
+
+    text = build_report(apps, pins, results)
+
+    if args.stdout:
+        sys.stdout.write(text)
+        return 0
+
+    try:
+        if args.check:
+            current = REPORT.read_text(encoding="utf-8") if REPORT.is_file() else ""
+            if current != text:
+                print("docs/ADOPTION.md is stale — run: python3 tool/adoption_report.py")
+                return 1
+            print("docs/ADOPTION.md up to date")
+            return 0
+        REPORT.parent.mkdir(parents=True, exist_ok=True)
+        REPORT.write_text(text, encoding="utf-8", newline="\n")
+    except OSError as exc:
+        print(f"adoption_report: cannot write {REPORT}: {exc}", file=sys.stderr)
+        return 1
+
+    counts = {v: 0 for v in ORDER}
+    for app in apps:
+        status = results[app["repo"]]["status"]
+        if status == "404":
+            counts[NO_PUBSPEC] += 1
+        elif status == "error":
+            counts[UNREACHABLE] += 1
+        else:
+            found = classify(results[app["repo"]]["body"], pins)
+            if any(f["bucket"] == "tier1" for f in found.values()):
+                counts[READY] += 1
+            elif any(f["bucket"] == "tier2" for f in found.values()):
+                counts[TIER2_ONLY] += 1
+            else:
+                counts[NO_KITS] += 1
+    summary = " · ".join(f"{v} {counts[v]}" for v in ORDER)
+    print(f"wrote {REPORT.relative_to(ROOT)} — {len(apps)} apps · {summary}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

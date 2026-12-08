@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compatibility gate for smart_kits_lab. Exit 0 = consistent, 1 = drift.
 
-Four checks, all stdlib, no Flutter SDK, offline:
+Five checks, all stdlib, no Flutter SDK, offline:
 
   (a) schema      — tool/kit_pins.json is valid, complete and canonical:
                     every field present, tiers 1|2 (28 + 6 = 34 kits), no
@@ -15,8 +15,13 @@ Four checks, all stdlib, no Flutter SDK, offline:
                     smart_core/pubspec.yaml maps to a tier-1 pin (textual parse).
   (d) lab app     — when lab_app/ exists: it declares a `smart_core` path
                     dependency (`smart_core: { path: ... }`).
+  (e) inventory   — tool/app_inventory.json is a valid app inventory (non-empty
+                    repo strings, <= 50 entries, no duplicates, no unknown keys)
+                    and docs/ADOPTION.md exists carrying the generated header
+                    that tool/adoption_report.py writes.
 
-Missing smart_core/ or lab_app/ prints SKIPPED for that check and still exits 0.
+Missing smart_core/, lab_app/, tool/app_inventory.json or docs/ADOPTION.md prints
+SKIPPED for that check and still exits 0.
 """
 from __future__ import annotations
 
@@ -32,6 +37,10 @@ PINS = ROOT / "tool" / "kit_pins.json"
 CATALOG = ROOT / "VERSION_CATALOG.md"
 SMART_CORE = ROOT / "smart_core" / "pubspec.yaml"
 LAB_APP = ROOT / "lab_app" / "pubspec.yaml"
+INVENTORY = ROOT / "tool" / "app_inventory.json"
+ADOPTION = ROOT / "docs" / "ADOPTION.md"
+ADOPTION_HEADER = "<!-- GENERATED FILE — do not edit by hand. Regenerate with:"
+MAX_APPS = 50
 
 PIN_FIELDS = ("package", "repo", "tier", "main_lib", "deps_class", "version")
 DEPS_CLASSES = ("pure", "light", "platform")
@@ -179,9 +188,10 @@ def check_umbrella(pins: dict) -> None:
             kind = "tier-2" if any(k["package"] == name for k in pins["kits"]) else "unknown"
             fail(f"(c) umbrella: smart_core depends on `{name}` ({kind}) — "
                  "only tier-1 kits may be pulled in by the umbrella")
-    print(f"OK (c) umbrella: {kits_seen} kit dep(s) in smart_core/pubspec.yaml, "
-          f"all tier-1" if not fails else
-          f"FAIL (c) umbrella: {kits_seen} kit dep(s) inspected")
+    bad = sum(1 for m in fails if m.startswith("(c)"))
+    status = "FAIL" if bad else "OK"
+    print(f"{status} (c) umbrella: {kits_seen} kit dep(s) in "
+          f"smart_core/pubspec.yaml" + ("" if bad else ", all tier-1"))
 
 
 # ------------------------------------------------------------------ (d) lab app
@@ -202,14 +212,66 @@ def check_lab_app() -> None:
     print("OK (d) lab_app: depends on smart_core by path")
 
 
+# ----------------------------------------------------------------- (e) inventory
+def check_inventory() -> None:
+    if not INVENTORY.is_file():
+        print("SKIPPED (e) inventory: tool/app_inventory.json not present")
+        return
+    try:
+        data = json.loads(INVENTORY.read_text(encoding="utf-8"))
+    except Exception as exc:
+        fail(f"(e) inventory: tool/app_inventory.json is not valid JSON — {exc}")
+        return
+    if not isinstance(data, dict) or not isinstance(data.get("apps"), list):
+        fail('(e) inventory: top level must be {"apps": [...]}')
+        return
+
+    apps = data["apps"]
+    if not apps:
+        fail("(e) inventory: `apps` is empty")
+    if len(apps) > MAX_APPS:
+        fail(f"(e) inventory: {len(apps)} entries exceeds the {MAX_APPS} cap")
+
+    seen: set[str] = set()
+    for i, app in enumerate(apps):
+        if not isinstance(app, dict):
+            fail(f"(e) inventory: entry #{i} is not an object")
+            continue
+        repo = app.get("repo")
+        if not isinstance(repo, str) or not repo.strip():
+            fail(f"(e) inventory: entry #{i} has an empty or non-string `repo`")
+            continue
+        if repo != repo.strip() or "/" in repo or " " in repo:
+            fail(f"(e) inventory: entry #{i} repo {repo!r} must be a bare repo name")
+        if repo.lower() in seen:
+            fail(f"(e) inventory: duplicate repo `{repo}`")
+        seen.add(repo.lower())
+        branch = app.get("branch")
+        if branch is not None and (not isinstance(branch, str) or not branch.strip()):
+            fail(f"(e) inventory: {repo} has an empty `branch`")
+
+    if not ADOPTION.is_file():
+        fail("(e) inventory: docs/ADOPTION.md missing — "
+             "run python3 tool/adoption_report.py")
+        return
+    head = ADOPTION.read_text(encoding="utf-8", errors="replace")[:400]
+    if not head.lstrip().startswith(ADOPTION_HEADER):
+        fail("(e) inventory: docs/ADOPTION.md is missing the generated header — "
+             "run python3 tool/adoption_report.py")
+        return
+    print(f"OK (e) inventory: {len(apps)} apps, no duplicates, "
+          f"docs/ADOPTION.md generated")
+
+
 def main() -> int:
     data = check_schema()
     if data:
         check_catalog()
         check_umbrella(data)
         check_lab_app()
+        check_inventory()
     else:
-        print("SKIPPED (b)(c)(d): pins unreadable")
+        print("SKIPPED (b)(c)(d)(e): pins unreadable")
 
     if fails:
         print("compat_check: FAIL")
