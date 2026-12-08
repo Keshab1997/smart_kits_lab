@@ -26,7 +26,7 @@ jobs:
 
       - name: Set up Flutter
         if: steps.presence.outputs.have == 'true'
-        uses: subosito/flutter-action@v3
+        uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
