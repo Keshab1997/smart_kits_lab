@@ -1,0 +1,48 @@
+# lab_app — smart_kits_lab demo app
+
+`smart_kits_lab_app` is the end-to-end proof that the `smart_core` umbrella
+works: one Flutter app, **one import** (`package:smart_core/smart_core.dart`)
+per screen, and 13 working Tier-1 kit demos.
+
+## Rules this package follows
+
+- **Interface**: package `smart_kits_lab_app`, `smart_core` pulled in by path
+  (`smart_core: { path: ../smart_core }`), plus `shared_preferences` for the
+  kit controllers' local storage.
+- **One import**: every file under `lib/screens/` imports only
+  `package:smart_core/smart_core.dart` — zero direct kit imports, zero kit
+  git dependencies. `shared_preferences` is used **only** by
+  `test/lab_smoke_test.dart` (`SharedPreferences.setMockInitialValues`).
+- **Offline**: no network calls and no platform channels anywhere in demo
+  code paths or tests. Action buttons (Export PNG, PDF export, UPI pay/share,
+  PIN setup, policy sheet) render but are never invoked by the smoke test.
+
+## Demo screens (13)
+
+| Card | Kit | Key widget |
+|---|---|---|
+| Onboarding | `smart_onboarding_kit` | `SmartOnboardingFlow` |
+| Help & FAQ | `smart_help_faq_kit` | `HelpCenterScreen` |
+| State views | `smart_state_views_kit` | `SmartSkeletonList` / `SmartEmptyStateView` / `SmartErrorRetryView` |
+| Search & filter | `smart_search_filter_kit` | `SmartSearchBar` + `SmartDateFilterStrip` |
+| Form inputs | `smart_form_inputs_kit` | `SmartAmountField` / `SmartPhoneField` |
+| Charts & stats | `smart_charts_stats_kit` | `SmartBarChart` / `SmartDonutChart` / `SmartProgressRing` |
+| Streaks & XP | `smart_streaks_gamify_kit` | `StreakBannerCard` / `StreakCompactChip` |
+| Bangla digits | `bangla_kit` | `BanglaDigits` / `IndianCurrencyText` / `BanglaDate` / `BanglaDeadlineChip` |
+| PDF export | `smart_pdf_export_kit` | `PdfExportButton` |
+| Share card | `smart_share_card` | `SmartShareCardCanvas` / `ScoreShareCard` |
+| UPI QR | `smart_upi_qr_kit` | `UpiPaymentCard` / `UpiQrMatrixView` |
+| Consent sheet | `smart_legal_consent_kit` | `LegalSettingsSection` / `DomainDisclaimerBanner` |
+| PIN lock | `smart_app_lock_kit` | `AppLockSettingsTile` |
+
+No substitutions were needed — every demo from the brief is implemented.
+
+## Checks
+
+```bash
+flutter pub get                                    # resolves the path dep
+flutter analyze                                    # clean (CI: --fatal-infos)
+flutter test --fail-fast test/lab_smoke_test.dart  # offline smoke test
+python3 tool/preflight.py                          # from repo root
+python3 tool/compat_check.py                       # check (d) activates here
+```

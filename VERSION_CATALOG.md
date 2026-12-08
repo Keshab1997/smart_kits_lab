@@ -55,7 +55,7 @@ Registry source: `tool/kit_pins.json`. Umbrella: `smart_core` 0.1.0 — 28 Tier-
 
 ## Lab app
 
-`lab_app/` not present in this tree yet — nothing to report.
+`lab_app` is package `smart_kits_lab_app` (1.0.0+1) and depends on the umbrella by path (`../smart_core`).
 
 ## Totals
 

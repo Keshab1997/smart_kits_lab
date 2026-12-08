@@ -1,0 +1,25 @@
+name: smart_kits_lab_app
+description: >-
+  Demo app proving the smart_kits_lab umbrella works end to end — every demo
+  screen imports only package:smart_core/smart_core.dart.
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+  flutter: '>=3.22.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  smart_core:
+    path: ../smart_core
+  shared_preferences: ^2.3.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
