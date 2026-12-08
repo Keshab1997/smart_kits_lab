@@ -3,62 +3,46 @@
 
 # ADOPTION — kit → `smart_core` migration status
 
-Fetchable **18/20** · smart_core-ready **3** · tier2-only **2**
+Fetchable **18/20** · migrated **2** · smart_core-ready **1** · tier2-only **2**
 
 Scanned from `tool/app_inventory.json` · classified against `tool/kit_pins.json` (28 Tier-1 + 6 Tier-2 pins) · step-by-step instructions in [MIGRATION.md](MIGRATION.md).
 
 ## Scoreboard
 
-| app | branch | verdict | tier-1 | tier-2 | unknown |
-| --- | --- | --- | --- | --- | --- |
-| `khoroch-diary` | `main` | **SMART_CORE_READY** | 2 | 0 | 0 |
-| `ai-teacher` | `main` | **SMART_CORE_READY** | 22 | 2 | 1 |
-| `karmopath` | `main` | **NO_KITS** | 0 | 0 | 0 |
-| `quizbaaz` | `main` | **TIER2_ONLY** | 0 | 2 | 0 |
-| `SpeakEasy` | `main` | **NO_KITS** | 0 | 0 | 0 |
-| `GrammarBondhu` | `main` | **NO_KITS** | 0 | 0 | 0 |
-| `metro-dash` | `main` | **NO_KITS** | 0 | 0 | 0 |
-| `kolkata-taxi-rush` | `main` | **NO_KITS** | 0 | 0 | 0 |
-| `ink-fight` | `main` | **NO_KITS** | 0 | 0 | 0 |
-| `secret-calculator` | `main` | **NO_KITS** | 0 | 0 | 0 |
-| `docify` | `main` | **NO_KITS** | 0 | 0 | 0 |
-| `prescription-scanner` | `main` | **NO_PUBSPEC** | 0 | 0 | 0 |
-| `AI-Image-Scan` | `master` | **NO_KITS** | 0 | 0 | 0 |
-| `image-to-text-flutter` | `main` | **NO_KITS** | 0 | 0 | 0 |
-| `ReplyMate-AI` | `main` | **TIER2_ONLY** | 0 | 1 | 0 |
-| `keepit` | `main` | **NO_PUBSPEC** | 0 | 0 | 0 |
-| `app-remover` | `main` | **NO_KITS** | 0 | 0 | 0 |
-| `spendstory` | `main` | **NO_KITS** | 0 | 0 | 0 |
-| `classbondhu-student-planner` | `main` | **NO_KITS** | 0 | 0 | 0 |
-| `flutter-app-starter` | `main` | **SMART_CORE_READY** | 8 | 0 | 0 |
+| app | branch | verdict | on smart_core | kit deps left | tier-1 | tier-2 | unknown |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `khoroch-diary` | `main` | **MIGRATED** | yes | 0 | 0 | 0 | 0 |
+| `ai-teacher` | `main` | **SMART_CORE_READY** | – | 25 | 22 | 2 | 1 |
+| `karmopath` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 |
+| `quizbaaz` | `main` | **TIER2_ONLY** | – | 2 | 0 | 2 | 0 |
+| `SpeakEasy` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 |
+| `GrammarBondhu` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 |
+| `metro-dash` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 |
+| `kolkata-taxi-rush` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 |
+| `ink-fight` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 |
+| `secret-calculator` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 |
+| `docify` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 |
+| `prescription-scanner` | `main` | **NO_PUBSPEC** | – | 0 | 0 | 0 | 0 |
+| `AI-Image-Scan` | `master` | **NO_KITS** | – | 0 | 0 | 0 | 0 |
+| `image-to-text-flutter` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 |
+| `ReplyMate-AI` | `main` | **TIER2_ONLY** | – | 1 | 0 | 1 | 0 |
+| `keepit` | `main` | **NO_PUBSPEC** | – | 0 | 0 | 0 | 0 |
+| `app-remover` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 |
+| `spendstory` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 |
+| `classbondhu-student-planner` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 |
+| `flutter-app-starter` | `main` | **MIGRATED** | yes | 0 | 0 | 0 | 0 |
 
-Verdicts: `SMART_CORE_READY` ≥1 Tier-1 dep · `TIER2_ONLY` only Tier-2/unknown Keshab1997 deps · `NO_KITS` pubspec has no kit dep · `NO_PUBSPEC` HTTP 404 · `UNREACHABLE` network failure after one retry.
+Verdicts: `MIGRATED` already depends on the `smart_core` umbrella (remaining kit deps shown in *kit deps left*) · `SMART_CORE_READY` ≥1 Tier-1 dep · `TIER2_ONLY` only Tier-2/unknown Keshab1997 deps · `NO_KITS` pubspec has no kit dep · `NO_PUBSPEC` HTTP 404 · `UNREACHABLE` network failure after one retry.
 
 ## Per-app detail
 
-### `khoroch-diary` — **SMART_CORE_READY**
+### `khoroch-diary` — **MIGRATED**
 
 `https://raw.githubusercontent.com/Keshab1997/khoroch-diary/main/pubspec.yaml`
 
-| package | source | action | ref |
-| --- | --- | --- | --- |
-| `app_pulse_kit` | `Keshab1997/app_pulse_kit` | migrates to smart_core | `main` |
-| `smart_review_feedback` | `Keshab1997/smart_review_feedback` | migrates to smart_core | `main` |
+_Already on `smart_core` — 0 leftover Tier-1 kit deps._
 
-```yaml
-dependencies:
-  smart_core:
-    git:
-      url: https://github.com/Keshab1997/smart_core.git
-      ref: main
-```
-
-Delete these 2 Tier-1 blocks (now covered by `smart_core`):
-
-```yaml
-  app_pulse_kit:  # Keshab1997/app_pulse_kit
-  smart_review_feedback:  # Keshab1997/smart_review_feedback
-```
+Nothing to paste — the umbrella is already a dependency. Remaining kit deps above still resolve directly (Tier-2 keeps them for native setup; leftover Tier-1 entries can be deleted).
 
 ### `ai-teacher` — **SMART_CORE_READY**
 
@@ -260,42 +244,14 @@ _No Keshab1997 kit git dependency in `pubspec.yaml`._
 
 _No Keshab1997 kit git dependency in `pubspec.yaml`._
 
-### `flutter-app-starter` — **SMART_CORE_READY**
+### `flutter-app-starter` — **MIGRATED**
 
 `https://raw.githubusercontent.com/Keshab1997/flutter-app-starter/main/pubspec.yaml`
 
-| package | source | action | ref |
-| --- | --- | --- | --- |
-| `app_pulse_kit` | `Keshab1997/app_pulse_kit` | migrates to smart_core | `main` |
-| `bangla_kit` | `Keshab1997/bangla_kit` | migrates to smart_core | `main` |
-| `local_vault_backup` | `Keshab1997/local_vault_backup` | migrates to smart_core | `main` |
-| `smart_crash_diagnostics_kit` | `Keshab1997/smart_crash_diagnostics_kit` | migrates to smart_core | `main` |
-| `smart_legal_consent_kit` | `Keshab1997/smart_legal_consent_kit` | migrates to smart_core | `main` |
-| `smart_onboarding_kit` | `Keshab1997/smart_onboarding_kit` | migrates to smart_core | `main` |
-| `smart_review_feedback` | `Keshab1997/smart_review_feedback` | migrates to smart_core | `main` |
-| `smart_share_card` | `Keshab1997/smart_share_card` | migrates to smart_core | `main` |
+_Already on `smart_core` — 0 leftover Tier-1 kit deps._
 
-```yaml
-dependencies:
-  smart_core:
-    git:
-      url: https://github.com/Keshab1997/smart_core.git
-      ref: main
-```
-
-Delete these 8 Tier-1 blocks (now covered by `smart_core`):
-
-```yaml
-  app_pulse_kit:  # Keshab1997/app_pulse_kit
-  bangla_kit:  # Keshab1997/bangla_kit
-  local_vault_backup:  # Keshab1997/local_vault_backup
-  smart_crash_diagnostics_kit:  # Keshab1997/smart_crash_diagnostics_kit
-  smart_legal_consent_kit:  # Keshab1997/smart_legal_consent_kit
-  smart_onboarding_kit:  # Keshab1997/smart_onboarding_kit
-  smart_review_feedback:  # Keshab1997/smart_review_feedback
-  smart_share_card:  # Keshab1997/smart_share_card
-```
+Nothing to paste — the umbrella is already a dependency. Remaining kit deps above still resolve directly (Tier-2 keeps them for native setup; leftover Tier-1 entries can be deleted).
 
 ---
 
-Generated by `tool/adoption_report.py` — re-run it after any app bumps a kit. For each `SMART_CORE_READY` app: paste the snippet over its kit git deps, delete the listed blocks, rewrite imports to `package:smart_core/smart_core.dart`, then `flutter pub get`.
+Generated by `tool/adoption_report.py` — re-run it after any app bumps a kit. For each `SMART_CORE_READY` app: run `python3 tool/migrate_app.py --repo-dir <checkout>` (or paste the snippet over its kit git deps), delete the listed blocks, rewrite imports to `package:smart_core/smart_core.dart`, then `flutter pub get`.

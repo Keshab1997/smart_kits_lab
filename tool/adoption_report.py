@@ -55,12 +55,16 @@ HEADER = (
 SOURCE = "tool/app_inventory.json"
 
 # verdicts
+MIGRATED = "MIGRATED"        # app already depends on the smart_core umbrella
 READY = "SMART_CORE_READY"
 TIER2_ONLY = "TIER2_ONLY"
 NO_KITS = "NO_KITS"
 NO_PUBSPEC = "NO_PUBSPEC"
 UNREACHABLE = "UNREACHABLE"
-ORDER = (READY, TIER2_ONLY, NO_KITS, NO_PUBSPEC, UNREACHABLE)
+ORDER = (MIGRATED, READY, TIER2_ONLY, NO_KITS, NO_PUBSPEC, UNREACHABLE)
+
+# any of these in a resolved dependency body means the umbrella is in place
+UMBRELLA_MARKERS = ("smart_core", "smart_kits_lab")
 
 MAX_FETCH_ERRORS = 3          # consecutive hard failures -> stop hammering the network
 UNREACHABLE_CACHE_TTL = 900   # seconds a cached failure stays valid in --offline runs
@@ -242,10 +246,24 @@ def parse_github_url(url: str) -> tuple[str, str] | None:
 
 
 # ------------------------------------------------------------- classification
+def umbrella_dep(deps: dict) -> str:
+    """Name of the smart_core dependency if this pubspec already has one."""
+    for name, spec in deps.items():
+        if name == "smart_core":
+            return name
+        joined = " ".join(v for v in spec.values() if v)
+        if any(marker in joined for marker in UMBRELLA_MARKERS) and "git" in spec:
+            return name
+    return ""
+
+
 def classify(body: str, pins: dict) -> dict:
     deps = parse_dependencies(body)
     found: dict[str, dict] = {}
+    umbrella = umbrella_dep(deps)
     for name, spec in deps.items():
+        if name == umbrella:
+            continue                              # the umbrella is not a kit dep
         blobs = [v for k, v in spec.items() if v]
         joined = "\n".join(blobs)
         if "git:" not in joined and "git" not in spec:
@@ -327,20 +345,31 @@ def build_report(apps: list, pins: dict, results: dict) -> str:
             rows.append({**app, "verdict": UNREACHABLE, "found": {}, "note":
                          "fetch failed twice (network error or timeout)."})
             continue
+        deps = parse_dependencies(body)
+        umbrella = umbrella_dep(deps)
         found = classify(body, pins)
         t1 = [f for f in found.values() if f["bucket"] == "tier1"]
         t2 = [f for f in found.values() if f["bucket"] == "tier2"]
         unk = [f for f in found.values() if f["bucket"] == "unknown"]
-        verdict = READY if t1 else (TIER2_ONLY if t2 else NO_KITS)
-        note = ""
-        if not found:
-            note = "No Keshab1997 kit git dependency in `pubspec.yaml`."
-        elif unk and not t1:
-            note = "Only unknown Keshab1997 deps — pin them first (`tool/kit_pins.json`)."
-        rows.append({**app, "verdict": verdict, "found": found,
+        if umbrella:
+            verdict = MIGRATED
+            note = (f"Already on `{umbrella}` — "
+                    f"{len(t1)} leftover Tier-1 kit dep"
+                    f"{'' if len(t1) == 1 else 's'}"
+                    + (", safe to delete" if t1 else "") + ".")
+        else:
+            verdict = READY if t1 else (TIER2_ONLY if t2 else NO_KITS)
+            note = ""
+            if not found:
+                note = "No Keshab1997 kit git dependency in `pubspec.yaml`."
+            elif unk and not t1:
+                note = "Only unknown Keshab1997 deps — pin them first " \
+                       "(`tool/kit_pins.json`)."
+        rows.append({**app, "verdict": verdict, "found": found, "umbrella": umbrella,
                      "t1": t1, "t2": t2, "unk": unk, "note": note})
 
     fetchable = [r for r in rows if r["verdict"] not in (NO_PUBSPEC, UNREACHABLE)]
+    migrated = [r for r in rows if r["verdict"] == MIGRATED]
     ready = [r for r in rows if r["verdict"] == READY]
     t2only = [r for r in rows if r["verdict"] == TIER2_ONLY]
 
@@ -350,8 +379,9 @@ def build_report(apps: list, pins: dict, results: dict) -> str:
     a("")
     a("# ADOPTION — kit → `smart_core` migration status")
     a("")
-    a(f"Fetchable **{len(fetchable)}/{len(rows)}** · smart_core-ready "
-      f"**{len(ready)}** · tier2-only **{len(t2only)}**")
+    a(f"Fetchable **{len(fetchable)}/{len(rows)}** · migrated "
+      f"**{len(migrated)}** · smart_core-ready **{len(ready)}** · "
+      f"tier2-only **{len(t2only)}**")
     a("")
     a(f"Scanned from `{SOURCE}` · classified against `tool/kit_pins.json` "
       f"({len(pins['tier1'])} Tier-1 + {len(pins['tier2'])} Tier-2 pins) · "
@@ -361,14 +391,18 @@ def build_report(apps: list, pins: dict, results: dict) -> str:
     # scoreboard
     a("## Scoreboard")
     a("")
-    a("| app | branch | verdict | tier-1 | tier-2 | unknown |")
-    a("| --- | --- | --- | --- | --- | --- |")
+    a("| app | branch | verdict | on smart_core | kit deps left | tier-1 | tier-2 | unknown |")
+    a("| --- | --- | --- | --- | --- | --- | --- | --- |")
     for r in rows:
+        left = len(r.get("t1", [])) + len(r.get("t2", [])) + len(r.get("unk", []))
         a(f"| `{r['repo']}` | `{r['branch']}` | **{r['verdict']}** | "
+          f"{'yes' if r.get('umbrella') else '–'} | {left} | "
           f"{len(r.get('t1', []))} | {len(r.get('t2', []))} | "
           f"{len(r.get('unk', []))} |")
     a("")
-    a("Verdicts: `SMART_CORE_READY` ≥1 Tier-1 dep · `TIER2_ONLY` only Tier-2/unknown "
+    a("Verdicts: `MIGRATED` already depends on the `smart_core` umbrella "
+      "(remaining kit deps shown in *kit deps left*) · `SMART_CORE_READY` ≥1 "
+      "Tier-1 dep · `TIER2_ONLY` only Tier-2/unknown "
       "Keshab1997 deps · `NO_KITS` pubspec has no kit dep · `NO_PUBSPEC` HTTP 404 · "
       "`UNREACHABLE` network failure after one retry.")
     a("")
@@ -396,13 +430,19 @@ def build_report(apps: list, pins: dict, results: dict) -> str:
                 a(f"| `{f['dep']}` | `{f['repo']}`{path} | {action[f['bucket']]} | "
                   f"`{f['ref']}` |")
             a("")
+        if r["verdict"] == MIGRATED:
+            a("Nothing to paste — the umbrella is already a dependency. "
+              "Remaining kit deps above still resolve directly (Tier-2 keeps "
+              "them for native setup; leftover Tier-1 entries can be deleted).")
+            a("")
         if r["verdict"] in (READY, TIER2_ONLY):
             out.extend(snippet_for(r, found))
             a("")
     a("---")
     a("")
     a("Generated by `tool/adoption_report.py` — re-run it after any app bumps a kit. "
-      "For each `SMART_CORE_READY` app: paste the snippet over its kit git deps, "
+      "For each `SMART_CORE_READY` app: run `python3 tool/migrate_app.py "
+      "--repo-dir <checkout>` (or paste the snippet over its kit git deps), "
       "delete the listed blocks, rewrite imports to "
       "`package:smart_core/smart_core.dart`, then `flutter pub get`.")
     a("")
@@ -439,7 +479,7 @@ def main(argv: list | None = None) -> int:
         results[app["repo"]] = {"status": status, "body": body}
         hard_fail = hard_fail + 1 if status == "error" else 0
         print(f"  {'ok  ' if status == 'ok' else status:4s} {app['repo']}"
-              f"@{app['branch']}")
+              f"@{app['branch']}", file=sys.stderr)
 
     text = build_report(apps, pins, results)
 
@@ -469,8 +509,11 @@ def main(argv: list | None = None) -> int:
         elif status == "error":
             counts[UNREACHABLE] += 1
         else:
-            found = classify(results[app["repo"]]["body"], pins)
-            if any(f["bucket"] == "tier1" for f in found.values()):
+            body = results[app["repo"]]["body"]
+            found = classify(body, pins)
+            if umbrella_dep(parse_dependencies(body)):
+                counts[MIGRATED] += 1
+            elif any(f["bucket"] == "tier1" for f in found.values()):
                 counts[READY] += 1
             elif any(f["bucket"] == "tier2" for f in found.values()):
                 counts[TIER2_ONLY] += 1
