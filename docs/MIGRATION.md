@@ -229,3 +229,49 @@ Re-add the specific Tier-1 `git:` blocks you removed, restore the
 `package:<kit>/<kit>.dart` imports, and delete the `smart_core` entry. Because
 the umbrella pins are only a registry (`tool/kit_pins.json`), pins do not need to
 change on rollback — rerun `python3 tool/compat_check.py` to confirm.
+
+---
+
+## Codemod
+
+`tool/migrate_app.py` performs §1 (pubspec) and §2 (imports) of this guide
+mechanically, on any local app checkout. Batch migrations should run it instead
+of hand-editing each file.
+
+```bash
+# 1. dry run first — changes nothing, exit 1 when work is needed, 0 when clean
+python3 tool/migrate_app.py --repo-dir ~/apps/khoroch-diary --check
+
+# 2. apply in place (exit 0), then review the diff
+python3 tool/migrate_app.py --repo-dir ~/apps/khoroch-diary
+git -C ~/apps/khoroch-diary diff
+
+# 3. prove it needs nothing further, then get dependencies + tests green
+python3 tool/migrate_app.py --repo-dir ~/apps/khoroch-diary --check
+(cd ~/apps/khoroch-diary && flutter pub get && flutter test --fail-fast)
+```
+
+What it does:
+
+| Step | Behaviour |
+| --- | --- |
+| pubspec | removes every **Tier-1** kit `git:` entry; leaves exactly one `smart_core:` pointing at `https://github.com/Keshab1997/smart_kits_lab.git` with `path: smart_core`, matching the file's indentation. An existing wrong `smart_core` entry (`^0.1.0`, `path: ../smart_core`, …) is rewritten to that form. |
+| imports | `package:<tier1kit>/<tier1kit>.dart` → `package:smart_core/smart_core.dart` in `lib/**` and `test/**`. Several Tier-1 imports in one file collapse to a single import; `show`/`hide` are merged, and dropped entirely if any of those imports was unclaused (an unclaused import already pulled the whole namespace). |
+| warnings | sub-path imports of a Tier-1 kit (`package:x/src/...`, `package:x/other.dart`) are **never** rewritten — they are reported as `WARN … review manually`. |
+
+What it never touches: `android/`, `ios/`, `.github/`, `AGENTS.md`,
+`pubspec.lock`, `example/`, `build/`, `.dart_tool/`, Tier-2 kit deps, non-kit
+deps, and anything outside `--repo-dir`.
+
+Exit codes: `0` applied (or nothing to do) · `1` `--check` found work ·
+`2` `--repo-dir` or its `pubspec.yaml` missing.
+
+Tests (stdlib `unittest` over the fixture trees in `tool/tests/fixtures/`):
+
+```bash
+python3 tool/tests/test_migrate_app.py
+```
+
+After the codemod, finish the job by hand where it cannot help: resolve any
+`WARN` sub-path imports, verify symbols against
+[KIT_INDEX.md](KIT_INDEX.md), and walk the §4 pre-merge checklist.

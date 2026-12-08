@@ -1,0 +1,30 @@
+name: fixture_app_basic
+description: Fixture app for tool/migrate_app.py tests — 2 tier-1 kits, 1 tier-2, 1 non-kit.
+version: 1.0.0
+publish_to: 'none'
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+  flutter: '>=3.22.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  app_pulse_kit:
+    git:
+      url: https://github.com/Keshab1997/app_pulse_kit.git
+      ref: main
+  bangla_kit:
+    git:
+      url: https://github.com/Keshab1997/bangla_kit.git
+  # Tier-2: platform kit, stays direct
+  smart_notify_kit:
+    git:
+      url: https://github.com/Keshab1997/smart_notify_kit.git
+  http: ^1.2.0
+  collection: ^1.18.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
