@@ -7,6 +7,8 @@ build/
 .idea/
 coverage/
 pubspec.lock
+# …but test fixtures simulate real apps that DO commit a lockfile
+!tool/tests/fixtures/**/pubspec.lock
 
 # Secrets never enter git (fast.py push also guards these)
 .env*
