@@ -18,5 +18,9 @@ secrets/
 *.p12
 *.pfx
 
+# Python tooling
+__pycache__/
+*.pyc
+
 # OS noise
 .DS_Store
