@@ -11,11 +11,19 @@
     { "repo": "ink-fight", "branch": "main" },
     { "repo": "secret-calculator", "branch": "main" },
     { "repo": "docify", "branch": "main" },
-    { "repo": "prescription-scanner", "branch": "main" },
+    {
+      "repo": "prescription-scanner",
+      "branch": "main",
+      "pubspecs": ["apps/mobile/pubspec.yaml", "apps/admin/pubspec.yaml"]
+    },
     { "repo": "AI-Image-Scan", "branch": "master" },
     { "repo": "image-to-text-flutter", "branch": "main" },
     { "repo": "ReplyMate-AI", "branch": "main" },
-    { "repo": "keepit", "branch": "main" },
+    {
+      "repo": "keepit",
+      "branch": "main",
+      "pubspecs": ["flutter_app/pubspec.yaml"]
+    },
     { "repo": "app-remover", "branch": "main" },
     { "repo": "spendstory", "branch": "main" },
     { "repo": "classbondhu-student-planner", "branch": "main" },

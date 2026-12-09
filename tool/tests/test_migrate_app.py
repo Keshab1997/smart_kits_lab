@@ -10,6 +10,7 @@ tool/tests/fixtures/ are never mutated.
 """
 from __future__ import annotations
 
+import json
 import pathlib
 import shutil
 import subprocess
@@ -279,7 +280,11 @@ class TestPinResolution(unittest.TestCase):
         self.assertNotIn("smart_notify_kit", TIER1)        # tier-2
         self.assertNotIn("admin_api_key_manager", TIER1)   # tier-2
         self.assertNotIn("http", TIER1)
-        self.assertEqual(len(TIER1), 28)
+        # Drift guard: TIER1 is exactly the tier-1 packages in the pins file, so
+        # adding a kit never needs a magic number bumped here.
+        pins = json.loads((TOOL / "kit_pins.json").read_text(encoding="utf-8"))
+        expected = {k["package"] for k in pins["kits"] if k.get("tier") == 1}
+        self.assertEqual(TIER1, expected)
 
 
 if __name__ == "__main__":

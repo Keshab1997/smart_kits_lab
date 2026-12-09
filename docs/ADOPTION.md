@@ -3,7 +3,7 @@
 
 # ADOPTION — kit → `smart_core` migration status
 
-Fetchable **18/20** · migrated **3** · smart_core-ready **0** · tier2-only **2**
+Fetchable **20/20** · migrated **3** · smart_core-ready **0** · tier2-only **3**
 
 Scanned from `tool/app_inventory.json` · classified against `tool/kit_pins.json` (31 Tier-1 + 6 Tier-2 pins) · step-by-step instructions in [MIGRATION.md](MIGRATION.md).
 
@@ -22,17 +22,19 @@ Scanned from `tool/app_inventory.json` · classified against `tool/kit_pins.json
 | `ink-fight` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 | 0 |
 | `secret-calculator` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 | 0 |
 | `docify` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 | 0 |
-| `prescription-scanner` | `main` | **NO_PUBSPEC** | – | 0 | 0 | 0 | 0 | 0 |
+| `prescription-scanner` | `main` | **TIER2_ONLY** | – | 1 | 0 | 1 | 0 | 0 |
 | `AI-Image-Scan` | `master` | **NO_KITS** | – | 0 | 0 | 0 | 0 | 0 |
 | `image-to-text-flutter` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 | 0 |
 | `ReplyMate-AI` | `main` | **TIER2_ONLY** | – | 1 | 0 | 1 | 0 | 0 |
-| `keepit` | `main` | **NO_PUBSPEC** | – | 0 | 0 | 0 | 0 | 0 |
+| `keepit` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 | 0 |
 | `app-remover` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 | 0 |
 | `spendstory` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 | 0 |
 | `classbondhu-student-planner` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 | 0 |
 | `flutter-app-starter` | `main` | **MIGRATED** | yes | 0 | 0 | 0 | 0 | 0 |
 
-Verdicts: `MIGRATED` already depends on the `smart_core` umbrella (remaining kit deps shown in *kit deps left*) · `SMART_CORE_READY` ≥1 Tier-1 dep · `TIER2_ONLY` only Tier-2 / keep-direct Keshab1997 deps · `NO_KITS` pubspec has no kit dep · `NO_PUBSPEC` HTTP 404 · `UNREACHABLE` network failure after one retry.
+Verdicts: `MIGRATED` already depends on the `smart_core` umbrella (remaining kit deps shown in *kit deps left*) · `SMART_CORE_READY` ≥1 Tier-1 dep · `TIER2_ONLY` only Tier-2 / keep-direct Keshab1997 deps · `NO_KITS` pubspec has no kit dep · `NO_PUBSPEC` HTTP 404 at every declared path · `UNREACHABLE` network failure after one retry.
+
+Apps that keep their Flutter package in a subdirectory declare it in `tool/app_inventory.json` (`pubspecs: [...]`), so monorepos are scanned at the right path instead of being reported as `NO_PUBSPEC`.
 
 Dependency buckets: **migrates to smart_core** (Tier-1 pin) · **stays direct** (Tier-2 pin) · **hub client — keep direct** — `https://github.com/Keshab1997/ai_key_hub.git` (package `ai_key_hub_client`, a subdirectory package): infrastructure, never pinned and never re-exported by `smart_core`, so it always stays a direct dependency and is *not* a missing pin · **unknown — candidate pin** (any other Keshab1997 git dep not in `tool/kit_pins.json`).
 
@@ -129,11 +131,25 @@ _No Keshab1997 kit git dependency in `pubspec.yaml`._
 
 _No Keshab1997 kit git dependency in `pubspec.yaml`._
 
-### `prescription-scanner` — **NO_PUBSPEC**
+### `prescription-scanner` — **TIER2_ONLY**
 
-`https://raw.githubusercontent.com/Keshab1997/prescription-scanner/main/pubspec.yaml`
+`https://raw.githubusercontent.com/Keshab1997/prescription-scanner/main/apps/mobile/pubspec.yaml`
 
-_pubspec.yaml not at the repo root (HTTP 404)._
+`https://raw.githubusercontent.com/Keshab1997/prescription-scanner/main/apps/admin/pubspec.yaml`
+
+| package | source | action | ref | pubspec |
+| --- | --- | --- | --- | --- |
+| `admin_api_key_manager` | `Keshab1997/admin_api_key_manager` | stays direct | `master` | `apps/mobile/pubspec.yaml` |
+
+```yaml
+dependencies:
+  smart_core:
+    git:
+      url: https://github.com/Keshab1997/smart_kits_lab.git
+      path: smart_core
+```
+
+No individual kit dependency block to delete — the `smart_core` line above is additive.
 
 ### `AI-Image-Scan` — **NO_KITS**
 
@@ -165,11 +181,11 @@ dependencies:
 
 No individual kit dependency block to delete — the `smart_core` line above is additive.
 
-### `keepit` — **NO_PUBSPEC**
+### `keepit` — **NO_KITS**
 
-`https://raw.githubusercontent.com/Keshab1997/keepit/main/pubspec.yaml`
+`https://raw.githubusercontent.com/Keshab1997/keepit/main/flutter_app/pubspec.yaml`
 
-_pubspec.yaml not at the repo root (HTTP 404)._
+_No Keshab1997 kit git dependency in `flutter_app/pubspec.yaml`._
 
 ### `app-remover` — **NO_KITS**
 

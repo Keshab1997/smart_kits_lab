@@ -2,7 +2,8 @@
 """Adoption auditor for smart_kits_lab.
 
 Scans every real Flutter app listed in tool/app_inventory.json, fetches its
-pubspec.yaml from https://raw.githubusercontent.com/Keshab1997/<repo>/<branch>/,
+pubspec from
+https://raw.githubusercontent.com/Keshab1997/<repo>/<branch>/<pubspec path>,
 and classifies each Keshab1997 git dependency against tool/kit_pins.json:
 
   tier-1 pin              -> migrates to smart_core
@@ -18,6 +19,11 @@ reported as an unvetted "candidate pin".
 
 Writes docs/ADOPTION.md: one summary line, then a per-app section with the kit
 deps found, a verdict, and a ready-to-paste pubspec snippet.
+
+An app entry may list `pubspecs: [...]` for apps whose Flutter package lives in
+a subdirectory (monorepos): every listed path is fetched and the kit deps are
+unioned, so a nested app is never reported as `NO_PUBSPEC`. Omitting the key
+means the root `pubspec.yaml`.
 
 Verbatim pubspec snippets are only emitted for apps whose pubspec was actually
 fetched — there is no guessing.
@@ -52,7 +58,8 @@ INVENTORY = ROOT / "tool" / "app_inventory.json"
 REPORT = ROOT / "docs" / "ADOPTION.md"
 CACHE = ROOT / ".adoption_cache"
 
-RAW = "https://raw.githubusercontent.com/Keshab1997/{repo}/{branch}/pubspec.yaml"
+RAW = ("https://raw.githubusercontent.com/Keshab1997/{repo}/{branch}/{path}")
+DEFAULT_PUBSPEC = "pubspec.yaml"
 
 HEADER = (
     "<!-- GENERATED FILE — do not edit by hand. Regenerate with:\n"
@@ -122,8 +129,27 @@ def load_inventory() -> list:
     for i, app in enumerate(apps):
         if not isinstance(app, dict) or not str(app.get("repo", "")).strip():
             raise SystemExit(f"adoption_report: inventory entry #{i} has no `repo`")
+        raw_paths = app.get("pubspecs", DEFAULT_PUBSPEC)
+        if isinstance(raw_paths, str):
+            raw_paths = [raw_paths]
+        if not isinstance(raw_paths, list) or not raw_paths:
+            raise SystemExit(
+                f"adoption_report: inventory entry #{i} ({app['repo']}) has an "
+                "empty `pubspecs`"
+            )
+        paths = []
+        for raw_path in raw_paths:
+            path = str(raw_path).strip().lstrip("/")
+            if not path or ".." in path.split("/"):
+                raise SystemExit(
+                    f"adoption_report: inventory entry #{i} ({app['repo']}) has "
+                    f"an invalid pubspec path: {raw_path!r}"
+                )
+            if path not in paths:
+                paths.append(path)
         out.append({"repo": str(app["repo"]).strip(),
-                    "branch": str(app.get("branch") or "main").strip()})
+                    "branch": str(app.get("branch") or "main").strip(),
+                    "pubspecs": paths})
     return out
 
 
@@ -142,19 +168,28 @@ def _http_get(url: str, timeout: int) -> tuple[int, str]:
         return 0, ""
 
 
+def cache_stem(repo: str, branch: str, path: str) -> str:
+    """Cache filename stem for one (repo, branch, pubspec path) fetch."""
+    if path == DEFAULT_PUBSPEC:
+        return f"{repo}@{branch}"                      # legacy root-pubspec key
+    return f"{repo}@{branch}__{path.replace('/', '_')}"
+
+
 def fetch_pubspec(repo: str, branch: str, timeout: int, cache_dir: pathlib.Path,
-                  use_cache: bool, offline: bool) -> tuple[str, str]:
+                  use_cache: bool, offline: bool,
+                  path: str = DEFAULT_PUBSPEC) -> tuple[str, str]:
     """Returns (status, body) with status in {ok, 404, error}."""
-    cache_file = cache_dir / f"{repo}@{branch}.pubspec.yaml"
+    stem = cache_stem(repo, branch, path)
+    cache_file = cache_dir / f"{stem}.pubspec.yaml"
     if use_cache and offline:
         if cache_file.is_file():
             return "ok", cache_file.read_text(encoding="utf-8", errors="replace")
-        dead = cache_dir / f"{repo}@{branch}.error"
+        dead = cache_dir / f"{stem}.error"
         if dead.is_file():
             return "404" if dead.read_text().startswith("404") else "error", ""
         return "error", ""
 
-    url = RAW.format(repo=repo, branch=branch)
+    url = RAW.format(repo=repo, branch=branch, path=path)
     status, body = _http_get(url, timeout)
     if status == 0:
         time.sleep(1.0)                                    # one retry only
@@ -168,7 +203,7 @@ def fetch_pubspec(repo: str, branch: str, timeout: int, cache_dir: pathlib.Path,
 
     if use_cache:
         cache_dir.mkdir(parents=True, exist_ok=True)
-        cache_dir.joinpath(f"{repo}@{branch}.error").write_text(
+        cache_dir.joinpath(f"{stem}.error").write_text(
             f"{status} {int(time.time())}\n", encoding="utf-8"
         )
     return ("404" if status == 404 else "error"), ""
@@ -357,22 +392,34 @@ def snippet_for(app: dict, found: dict) -> list:
 
 
 # ------------------------------------------------------------------ the report
-def build_report(apps: list, pins: dict, results: dict) -> str:
+def build_rows(apps: list, pins: dict, results: dict) -> list:
+    """One classified row per app, merging every pubspec the app declares."""
     rows = []
     for app in apps:
         r = results[app["repo"]]
-        kind, body = r["status"], r["body"]
-        if kind == "404":
-            rows.append({**app, "verdict": NO_PUBSPEC, "found": {}, "note":
-                         "pubspec.yaml not at the repo root (HTTP 404)."})
+        fetches = r.get("fetches") or []
+        paths = [f["path"] for f in fetches]
+        if r["status"] in (NO_PUBSPEC, "404"):
+            listed = ", ".join(f"`{p_}`" for p_ in paths) or "`pubspec.yaml`"
+            rows.append({**app, "verdict": NO_PUBSPEC, "found": {}, "scanned": [],
+                         "note": f"No pubspec at any listed path (HTTP 404): "
+                                 f"{listed}."})
             continue
-        if kind == "error":
-            rows.append({**app, "verdict": UNREACHABLE, "found": {}, "note":
-                         "fetch failed twice (network error or timeout)."})
+        if r["status"] == "error":
+            rows.append({**app, "verdict": UNREACHABLE, "found": {}, "scanned": [],
+                         "note": "fetch failed twice (network error or timeout)."})
             continue
-        deps = parse_dependencies(body)
-        umbrella = umbrella_dep(deps)
-        found = classify(body, pins)
+        # Monorepos keep the Flutter app in a subdirectory: scan every declared
+        # pubspec and union the kit deps (first sighting wins).
+        umbrella, found = "", {}
+        scanned = []
+        for f in fetches:
+            if f["status"] != "ok":
+                continue
+            scanned.append(f["path"])
+            umbrella = umbrella or umbrella_dep(parse_dependencies(f["body"]))
+            for name, spec in classify(f["body"], pins).items():
+                found.setdefault(name, {**spec, "pubspec": f["path"]})
         t1 = [f for f in found.values() if f["bucket"] == "tier1"]
         t2 = [f for f in found.values() if f["bucket"] == "tier2"]
         unk = [f for f in found.values() if f["bucket"] == "unknown"]
@@ -390,7 +437,8 @@ def build_report(apps: list, pins: dict, results: dict) -> str:
                 TIER2_ONLY if (t2 or keep) else NO_KITS)
             note = ""
             if not found:
-                note = "No Keshab1997 kit git dependency in `pubspec.yaml`."
+                where = ", ".join(f"`{p_}`" for p_ in scanned) or "pubspecs"
+                note = f"No Keshab1997 kit git dependency in {where}."
             elif unk and not t1:
                 note = "Only unknown Keshab1997 deps — pin them first " \
                        "(`tool/kit_pins.json`)."
@@ -399,8 +447,13 @@ def build_report(apps: list, pins: dict, results: dict) -> str:
                         + ", ".join(f"`{f['dep']}` ({f['repo']})" for f in keep)
                         + " — kept direct by design, nothing to migrate.")
         rows.append({**app, "verdict": verdict, "found": found, "umbrella": umbrella,
-                     "t1": t1, "t2": t2, "unk": unk, "keep": keep, "note": note})
+                     "t1": t1, "t2": t2, "unk": unk, "keep": keep, "note": note,
+                     "scanned": scanned})
+    return rows
 
+
+def build_report(rows: list, pins: dict) -> str:
+    """Render docs/ADOPTION.md from classified rows."""
     fetchable = [r for r in rows if r["verdict"] not in (NO_PUBSPEC, UNREACHABLE)]
     migrated = [r for r in rows if r["verdict"] == MIGRATED]
     ready = [r for r in rows if r["verdict"] == READY]
@@ -437,8 +490,12 @@ def build_report(apps: list, pins: dict, results: dict) -> str:
     a("Verdicts: `MIGRATED` already depends on the `smart_core` umbrella "
       "(remaining kit deps shown in *kit deps left*) · `SMART_CORE_READY` ≥1 "
       "Tier-1 dep · `TIER2_ONLY` only Tier-2 / keep-direct Keshab1997 deps · "
-      "`NO_KITS` pubspec has no kit dep · `NO_PUBSPEC` HTTP 404 · "
-      "`UNREACHABLE` network failure after one retry.")
+      "`NO_KITS` pubspec has no kit dep · `NO_PUBSPEC` HTTP 404 at every "
+      "declared path · `UNREACHABLE` network failure after one retry.")
+    a("")
+    a("Apps that keep their Flutter package in a subdirectory declare it in "
+      "`tool/app_inventory.json` (`pubspecs: [...]`), so monorepos are scanned "
+      "at the right path instead of being reported as `NO_PUBSPEC`.")
     a("")
     a("Dependency buckets: **migrates to smart_core** (Tier-1 pin) · **stays "
       "direct** (Tier-2 pin) · **hub client — keep direct** — "
@@ -458,23 +515,28 @@ def build_report(apps: list, pins: dict, results: dict) -> str:
     for r in rows:
         a(f"### `{r['repo']}` — **{r['verdict']}**")
         a("")
-        a(f"`{RAW.format(repo=r['repo'], branch=r['branch'])}`")
-        a("")
+        scanned = r.get("scanned") or []
+        for path in scanned:
+            a(f"`{RAW.format(repo=r['repo'], branch=r['branch'], path=path)}`")
+            a("")
         if r.get("note"):
             a(f"_{r['note']}_")
             a("")
         found = r.get("found") or {}
+        multi = len(scanned) > 1
         if found:
-            a("| package | source | action | ref |")
-            a("| --- | --- | --- | --- |")
+            extra = " pubspec |" if multi else ""
+            a(f"| package | source | action | ref |{extra}")
+            a(f"| --- | --- | --- | --- |{' --- |' if multi else ''}")
             action = {"tier1": "migrates to smart_core",
                       "tier2": "stays direct",
                       "keep_direct": KEEP_DIRECT_ACTION,
                       "unknown": "unknown — candidate pin"}
             for f in sorted(found.values(), key=lambda f: f["dep"]):
                 path = f" (`{f['path']}`)" if f.get("path") else ""
+                where = f" `{f['pubspec']}` |" if multi else ""
                 a(f"| `{f['dep']}` | `{f['repo']}`{path} | {action[f['bucket']]} | "
-                  f"`{f['ref']}` |")
+                  f"`{f['ref']}` |{where}")
             a("")
         if r["verdict"] == MIGRATED:
             a("Nothing to paste — the umbrella is already a dependency. "
@@ -518,17 +580,33 @@ def main(argv: list | None = None) -> int:
     hard_fail = 0
     for app in apps:
         if hard_fail >= MAX_FETCH_ERRORS:
-            results[app["repo"]] = {"status": "error", "body": ""}
+            results[app["repo"]] = {
+                "status": "error",
+                "fetches": [{"path": p_, "status": "error", "body": ""}
+                            for p_ in app["pubspecs"]],
+            }
             print(f"  ! {app['repo']}: skipped (network down)", file=sys.stderr)
             continue
-        status, body = fetch_pubspec(app["repo"], app["branch"], args.timeout,
-                                     cache_dir, use_cache, args.offline)
-        results[app["repo"]] = {"status": status, "body": body}
-        hard_fail = hard_fail + 1 if status == "error" else 0
-        print(f"  {'ok  ' if status == 'ok' else status:4s} {app['repo']}"
-              f"@{app['branch']}", file=sys.stderr)
+        fetches = []
+        for path in app["pubspecs"]:
+            status, body = fetch_pubspec(app["repo"], app["branch"], args.timeout,
+                                         cache_dir, use_cache, args.offline,
+                                         path=path)
+            fetches.append({"path": path, "status": status, "body": body})
+            hard_fail = hard_fail + 1 if status == "error" else 0
+            print(f"  {'ok  ' if status == 'ok' else status:4s} {app['repo']}"
+                  f"@{app['branch']}/{path}", file=sys.stderr)
+        ok = [f for f in fetches if f["status"] == "ok"]
+        if ok:
+            overall = "ok"                            # any pubspec is enough
+        elif any(f["status"] == "error" for f in fetches):
+            overall = "error"
+        else:
+            overall = "404"
+        results[app["repo"]] = {"status": overall, "fetches": fetches}
 
-    text = build_report(apps, pins, results)
+    rows = build_rows(apps, pins, results)
+    text = build_report(rows, pins)
 
     if args.stdout:
         sys.stdout.write(text)
@@ -549,23 +627,8 @@ def main(argv: list | None = None) -> int:
         return 1
 
     counts = {v: 0 for v in ORDER}
-    for app in apps:
-        status = results[app["repo"]]["status"]
-        if status == "404":
-            counts[NO_PUBSPEC] += 1
-        elif status == "error":
-            counts[UNREACHABLE] += 1
-        else:
-            body = results[app["repo"]]["body"]
-            found = classify(body, pins)
-            if umbrella_dep(parse_dependencies(body)):
-                counts[MIGRATED] += 1
-            elif any(f["bucket"] == "tier1" for f in found.values()):
-                counts[READY] += 1
-            elif any(f["bucket"] == "tier2" for f in found.values()):
-                counts[TIER2_ONLY] += 1
-            else:
-                counts[NO_KITS] += 1
+    for row in rows:                        # verdicts come straight from the report
+        counts[row["verdict"]] += 1
     summary = " · ".join(f"{v} {counts[v]}" for v in ORDER)
     print(f"wrote {REPORT.relative_to(ROOT)} — {len(apps)} apps · {summary}")
     return 0
