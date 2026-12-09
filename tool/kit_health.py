@@ -3,7 +3,7 @@
 
 For each pin (tier then package) the repo tarball is downloaded with the same
 fetch path `tool/kit_index.py` uses (urllib, one retry, `master` fallback when
-`main` is absent) and nine hygiene checks are applied:
+`main` is absent) and ten hygiene checks are applied:
 
   readme      README.md at the repo root
   license     LICENSE / LICENSE.md / LICENSE.txt
@@ -14,9 +14,16 @@ fetch path `tool/kit_index.py` uses (urllib, one retry, `master` fallback when
   ci          >= 1 .github/workflows/*.yml (or *.yaml)
   pubspec     version + repository (or homepage) + description all present
   main_lib    the pin's `main_lib` path exists in the tarball
+  colors      zero hardcoded colour literals in lib/ — theming readiness
 
-Writes `docs/KIT_HEALTH.md`: a summary (X/34 fully green, per-check pass
+Writes `docs/KIT_HEALTH.md`: a summary (X/35 fully green, per-check pass
 counts) then one table sorted **worst score first**, so the backlog sits on top.
+
+`colors` reuses `tool/color_audit.py`'s scanner through `scan_tarball()` — the
+same regexes, the same `token|palette|theme` exemptions, the same generated-file
+skips. A kit passes when `lib/` holds zero hardcoded literals, i.e. every colour
+can follow `SmartTheme`. See [COLOR_AUDIT.md](COLOR_AUDIT.md) for the entries
+behind any failure; the rules are defined once, in that tool.
 
 A kit that cannot be fetched is recorded as a `FETCH_FAILED` row with dashes for
 every check; the run continues and still exits 0. Exit 1 only on a real bug
@@ -46,6 +53,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tool"))
 
 import kit_index  # reuse the exact same tarball fetch path  # noqa: E402
+import color_audit  # reuse the exact same colour rules  # noqa: E402
 
 HEALTH = ROOT / "docs" / "KIT_HEALTH.md"
 PINS = ROOT / "tool" / "kit_pins.json"
@@ -65,6 +73,7 @@ CHECKS = (
     ("ci", ".github/workflows/*.yml"),
     ("pubspec", "version+repository+description"),
     ("main_lib", "lib/<package>.dart"),
+    ("colors", "no hardcoded colours in lib/"),
 )
 CHECK_KEYS = [key for key, _ in CHECKS]
 CHECK_LABELS = dict(CHECKS)
@@ -103,7 +112,7 @@ def pubspec_ok(text: str) -> tuple[bool, list]:
 
 
 def audit(kit: dict, blob: bytes) -> dict:
-    """Run the nine checks against one kit's tarball."""
+    """Run the ten checks against one kit's tarball."""
     names: list[str] = []
     files: dict[str, bytes] = {}
     with tarfile.open(fileobj=io.BytesIO(blob), mode="r:gz") as tar:
@@ -135,6 +144,13 @@ def audit(kit: dict, blob: bytes) -> dict:
     pub = files.get("pubspec.yaml", b"").decode("utf-8", "replace")
     results["pubspec"], missing = pubspec_ok(pub)
     results["main_lib"] = kit["main_lib"] in names
+    # theming readiness: the exact rules of tool/color_audit.py, not a copy.
+    # A tarball we just parsed cleanly cannot fail here, but a malformed
+    # archive must not take the whole report down.
+    try:
+        results["colors"] = color_audit.scan_tarball(blob)["count"] == 0
+    except Exception:
+        results["colors"] = False
 
     return {
         "results": results,
@@ -158,7 +174,18 @@ def build(kits: list, offline: bool, timeout: int,
                          "total": len(CHECK_KEYS), "missing_pubspec_fields": []})
             print(f"  FETCH_FAILED {kit['package']}: {how}", file=sys.stderr)
             continue
-        outcome = audit(kit, blob)
+        try:
+            outcome = audit(kit, blob)
+        except Exception as exc:
+            # a corrupt/truncated archive must not take the whole report down
+            failures += 1
+            rows.append({**kit, "status": "FETCH_FAILED",
+                         "reason": f"unreadable archive ({type(exc).__name__})",
+                         "results": {}, "score": None,
+                         "total": len(CHECK_KEYS), "missing_pubspec_fields": []})
+            print(f"  FETCH_FAILED {kit['package']}: unreadable archive ({exc})",
+                  file=sys.stderr)
+            continue
         branch_note = "" if how in ("main", "cache") else f" (branch `{how}`)"
         rows.append({**kit, "status": "OK", "reason": branch_note, **outcome})
         print(f"  ok   {kit['package']}: {outcome['score']}/{outcome['total']}",
@@ -204,6 +231,14 @@ def build(kits: list, offline: bool, timeout: int,
     a("`pubspec` needs `version:`, `repository:` (or `homepage:`) and "
       "`description:`; `main_lib` needs the pinned entrypoint "
       "(`lib/<package>.dart`) to exist.")
+    a("")
+    a("`colors` means `lib/` holds **zero** hardcoded colour literals, so every "
+      "colour can follow `SmartTheme`. The rules live in "
+      "[`tool/color_audit.py`](../tool/color_audit.py) and are imported here, "
+      "not copied: `Color(0x…)` and bare `0xFF……` literals, with "
+      "`token|palette|theme` paths and generated files exempt. Any failure is "
+      "clickable in [COLOR_AUDIT.md](COLOR_AUDIT.md), which lists the exact "
+      "`file:line` for it.")
     a("")
     a("## Per-kit hygiene")
     a("")

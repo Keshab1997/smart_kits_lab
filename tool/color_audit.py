@@ -153,8 +153,14 @@ def scan_source(text: str) -> list:
     return hits
 
 
-def audit(kit: dict, blob: bytes) -> dict:
-    """Scan one kit's tarball: lib/**.dart only, exclusion rules applied."""
+def scan_tarball(blob: bytes) -> dict:
+    """Scan one repo tarball: lib/**.dart only, exclusion rules applied.
+
+    Shared entry point — `tool/kit_health.py` calls this for its `colors`
+    check so the audit report and the hygiene gate can never drift apart.
+    Returns `entries` (sorted, stable), `count`, `files_scanned` and
+    `files_skipped`.
+    """
     entries: list = []
     scanned = 0
     skipped = 0
@@ -180,6 +186,11 @@ def audit(kit: dict, blob: bytes) -> dict:
     entries.sort(key=lambda e: (e["path"], e["line"], e["literal"]))
     return {"entries": entries, "count": len(entries),
             "files_scanned": scanned, "files_skipped": skipped}
+
+
+def audit(kit: dict, blob: bytes) -> dict:
+    """Per-kit wrapper kept for the report path (`kit` is unused by the scan)."""
+    return scan_tarball(blob)
 
 
 # -------------------------------------------------------------------- report
