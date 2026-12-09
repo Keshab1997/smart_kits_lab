@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_core/smart_core.dart';
 import 'package:smart_kits_lab_app/home.dart';
 import 'package:smart_kits_lab_app/main.dart';
+import 'package:smart_kits_lab_app/screens/presets_demo.dart';
 import 'package:smart_kits_lab_app/screens/search_filter_demo.dart';
 
 void main() {
@@ -39,30 +40,62 @@ void main() {
     // Open every demo screen from its card and assert key kit widgets.
 
     await _open(tester, 'Design presets');
-    // One section per preset, each headed "<Label> preset".
+    // The live playground opens on azure + light.
+    expect(SmartPreset.values.length, 4);
+    expect(find.text('SmartTheme.light(preset: azure)'), findsOneWidget,
+        reason: 'default azure light caption');
+    expect(find.byKey(PresetsDemoScreen.swatchesKey), findsOneWidget);
+    expect(find.byType(SmartSectionTitle), findsOneWidget);
+    expect(find.byType(SmartStatTile), findsOneWidget);
+    expect(find.byType(SmartBadge), findsNWidgets(3));
+
+    // Select each preset in turn: the preview caption + swatch row follow.
     for (final preset in SmartPreset.values) {
+      await tester.tap(find.widgetWithText(ChoiceChip, preset.label));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(
+        find.text('SmartTheme.light(preset: ${preset.name})'),
+        findsOneWidget,
+        reason: '${preset.name} light caption',
+      );
       expect(
         find.text('${preset.label} preset'),
         findsOneWidget,
         reason: '${preset.name} section title',
       );
-    }
-    // Every preset section renders its own card + title widget, so the counts
-    // scale with the preset list rather than being hard-coded.
-    final presetCount = SmartPreset.values.length;
-    expect(presetCount, 4);
-    expect(find.byType(SmartSectionTitle), findsNWidgets(presetCount));
-    expect(find.byType(SmartBadge), findsNWidgets(presetCount * 4));
-    expect(find.byType(SmartStatTile), findsNWidgets(presetCount));
-    // Both SmartTheme factories are exercised: each section has a light card
-    // and a dark strip labelled with its preset name.
-    for (final preset in SmartPreset.values) {
       expect(
-        find.textContaining('SmartTheme.dark(preset: ${preset.name})'),
+        find.byKey(PresetsDemoScreen.swatchesKey),
         findsOneWidget,
-        reason: '${preset.name} dark strip',
+        reason: '${preset.name} swatch row',
       );
+      // The panel really re-themed: the MaterialApp-free card paints the
+      // preset's light surface, which differs per preset.
+      final card = tester.widget<Card>(find.byType(Card));
+      expect(card.color, SmartPalette.of(preset, Brightness.light).surface,
+          reason: '${preset.name} card re-themed');
     }
+
+    // Toggle to dark: caption + card surface switch to the dark factory.
+    await tester.tap(find.byIcon(Icons.dark_mode_outlined).first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(
+      find.text('SmartTheme.dark(preset: ${SmartPreset.values.last.name})'),
+      findsOneWidget,
+      reason: 'dark caption for the last selected preset',
+    );
+    final darkCard = tester.widget<Card>(find.byType(Card));
+    expect(
+      darkCard.color,
+      SmartPalette.of(SmartPreset.values.last, Brightness.dark).surface,
+      reason: 'card re-themed to dark',
+    );
+
+    // Back to light for the rest of the walkthrough.
+    await tester.tap(find.byIcon(Icons.light_mode_outlined).first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
     await _back(tester);
 
     await _open(tester, 'Onboarding');

@@ -38,13 +38,29 @@ per screen, and 13 working Tier-1 kit demos.
 
 No substitutions were needed — every demo from the brief is implemented.
 
-**Design presets** (`lib/screens/presets_demo.dart`) shows all four
-`smart_design_kit` presets — `azure`, `leaf`, `noir`, `pop` — side by side in one
-scrollable screen, each wrapped in its own `Theme(data: SmartTheme.light(…))`
-card (palette swatch row, `SmartBadge`, `SmartStatTile`, `SmartSectionTitle`)
-plus a `SmartTheme.dark(…)` strip. It imports **only**
+**Design presets** (`lib/screens/presets_demo.dart`) is a **live playground**:
+a chip row picks any of the four `smart_design_kit` presets — `azure`, `leaf`,
+`noir`, `pop` — and an icon button toggles light ↔ dark. The preview panel
+re-themes instantly because it is rebuilt as
+`Theme(data: SmartTheme.<factory>(preset: <preset>))`, and everything inside it
+resolves from that theme: a `SmartPalette` swatch row, a `SmartStatTile`, a
+`SmartSectionTitle` and a `SmartBadge` trio, with a caption naming the active
+factory (`SmartTheme.light(preset: azure)`, …). It imports **only**
 `package:smart_core/smart_core.dart`, proving the whole design system travels
 through the umbrella rather than a direct kit dependency.
+
+Golden previews live in `test/presets_golden_test.dart`: one PNG per preset in
+light (`test/goldens/<preset>_light.png`), pumped from the same
+`PresetsPreviewPanel` the screen uses. Regenerate after an intentional design
+change:
+
+```bash
+flutter test --update-goldens test/presets_golden_test.dart
+```
+
+Goldens are font/environment sensitive — a different engine build or CI font
+stack can diff even when nothing changed; if CI reports a rendering diff, the
+Captain calibrates by regenerating on the CI's pinned Flutter version.
 
 ## Checks
 
