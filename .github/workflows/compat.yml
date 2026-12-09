@@ -4,6 +4,18 @@ on:
   workflow_dispatch:
 
 jobs:
+  compat:
+    name: compat gates (no Flutter)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: tool/compat_check.py
+        run: python3 tool/compat_check.py
+
+      - name: tool/preflight.py
+        run: python3 tool/preflight.py
+
   package:
     name: ${{ matrix.package }}
     runs-on: ubuntu-latest
