@@ -3,7 +3,7 @@
 
 # KIT_HEALTH — hygiene backlog for the 35 kits
 
-**30/35 fully green** · 0 fetch failures · 10 checks per kit
+**35/35 fully green** · 0 fetch failures · 10 checks per kit
 
 Sorted **worst score first** — the top of the table is the backlog. Everything here is repo hygiene (docs, gates, metadata), not API quality: see [KIT_INDEX.md](KIT_INDEX.md) for what each kit actually exports.
 
@@ -20,7 +20,7 @@ Sorted **worst score first** — the top of the table is the backlog. Everything
 | `ci` | .github/workflows/*.yml | 35/35 |
 | `pubspec` | version+repository+description | 35/35 |
 | `main_lib` | lib/<package>.dart | 35/35 |
-| `colors` | no hardcoded colours in lib/ | 30/35 |
+| `colors` | no hardcoded colours in lib/ | 35/35 |
 
 `pubspec` needs `version:`, `repository:` (or `homepage:`) and `description:`; `main_lib` needs the pinned entrypoint (`lib/<package>.dart`) to exist.
 
@@ -30,11 +30,7 @@ Sorted **worst score first** — the top of the table is the backlog. Everything
 
 | package | tier | score | readme | license | changelog | agents | preflight | tests | ci | pubspec | main_lib | colors | gaps |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `app_pulse_kit` | 1 | **9/10** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | colors |
-| `smart_review_feedback` | 1 | **9/10** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | colors |
-| `smart_share_card` | 1 | **9/10** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | colors |
-| `smart_upi_qr_kit` | 1 | **9/10** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | colors |
-| `admin_api_key_manager` (branch `master`) | 2 | **9/10** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | colors |
+| `app_pulse_kit` | 1 | **10/10** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | none |
 | `bangla_kit` | 1 | **10/10** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | none |
 | `local_vault_backup` | 1 | **10/10** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | none |
 | `smart_admin_kit` | 1 | **10/10** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | none |
@@ -55,11 +51,15 @@ Sorted **worst score first** — the top of the table is the backlog. Everything
 | `smart_pdf_export_kit` | 1 | **10/10** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | none |
 | `smart_permission_kit` | 1 | **10/10** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | none |
 | `smart_quiz_flashcard_kit` | 1 | **10/10** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | none |
+| `smart_review_feedback` | 1 | **10/10** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | none |
 | `smart_search_filter_kit` | 1 | **10/10** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | none |
+| `smart_share_card` | 1 | **10/10** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | none |
 | `smart_state_views_kit` | 1 | **10/10** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | none |
 | `smart_streaks_gamify_kit` | 1 | **10/10** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | none |
 | `smart_supabase_kit` | 1 | **10/10** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | none |
+| `smart_upi_qr_kit` | 1 | **10/10** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | none |
 | `smart_voice_speech_kit` | 1 | **10/10** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | none |
+| `admin_api_key_manager` (branch `master`) | 2 | **10/10** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | none |
 | `smart_ad_kit` | 2 | **10/10** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | none |
 | `smart_app_updater_kit` | 2 | **10/10** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | none |
 | `smart_firebase_kit` | 2 | **10/10** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | none |
@@ -68,7 +68,7 @@ Sorted **worst score first** — the top of the table is the backlog. Everything
 
 ## Backlog
 
-- **`colors`** (no hardcoded colours in lib/) — 5 kits: `app_pulse_kit`, `smart_review_feedback`, `smart_share_card`, `smart_upi_qr_kit`, `admin_api_key_manager`
+No gaps — every kit passes every check.
 
 ---
 
