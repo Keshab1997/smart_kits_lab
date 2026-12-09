@@ -1,0 +1,36 @@
+name: Deploy Lab Web Preview (GitHub Pages)
+
+# Browser preview of lab_app: builds the demo app for the web and publishes
+# it to gh-pages under preview/<branch>, so the14 kit demos can be clicked
+# through in a browser instead of installing anything. Pattern copied from
+# Keshab1997/ai-teacher's web-preview workflow.
+#
+# One-time setup (repository admin): Settings -> Pages -> Build and
+# deployment -> Deploy from a branch -> select the gh-pages branch (root).
+# The first run creates the branch.
+
+on:
+  push:
+    branches:
+      - '**'
+      - '!gh-pages'
+    paths:
+      - 'lab_app/**'
+      - 'smart_core/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# All previews share one gh-pages branch — run alone, never cancel mid-push.
+concurrency:
+  group: web-preview
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    uses: Keshab1997/flutter-builder/.github/workflows/web-preview.yml@v1.19.1
+    with:
+      working-directory: "lab_app"
+      comment-on-pr: false
+    secrets: inherit
