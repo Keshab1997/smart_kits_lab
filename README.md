@@ -1,7 +1,8 @@
 # smart_kits_lab
 
 Umbrella `smart_core` package + compatibility lab app + CI matrix for the
-Keshab1997 Flutter kit ecosystem (~34 kits, 20+ apps).
+Keshab1997 Flutter kit ecosystem (**37 kits** — 31 Tier-1 + 6 Tier-2 — used
+across 20+ apps).
 
 ## Why
 
@@ -24,10 +25,18 @@ once, in CI — before any app sees it.
 
 - **Tier-1 → `smart_core`**: pure Dart or light shared plugins
   (`shared_preferences`, `url_launcher`, `http`, `crypto`, `package_info_plus`,
-  `in_app_review`, `pdf`, `qr`, `image`). 28 kits.
-- **Tier-2 → app-level**: needs Android/iOS platform config —
+  `in_app_review`, `pdf`, `qr`, `image`). **31 kits** — 29 already re-exported
+  by `smart_core`, with `smart_analytics_kit` and `smart_referral_kit` pinned
+  but not yet imported (see the `in_smart_core` column in
+  [VERSION_CATALOG.md](VERSION_CATALOG.md)).
+- **Tier-2 → app-level**: needs Android/iOS platform config — **6 kits**:
   `admin_api_key_manager`, `smart_ad_kit`, `smart_app_updater_kit`,
   `smart_firebase_kit`, `smart_notify_kit`, `smart_ocr_ai_bridge`.
+
+Full per-kit table: [VERSION_CATALOG.md](VERSION_CATALOG.md) (versions,
+`deps_class`, umbrella coverage). Exports: [docs/KIT_INDEX.md](docs/KIT_INDEX.md)
+(37 kits, 478 symbols). Hygiene backlog: [docs/KIT_HEALTH.md](docs/KIT_HEALTH.md).
+Hardcoded-colour audit: [docs/COLOR_AUDIT.md](docs/COLOR_AUDIT.md).
 
 ## Registry notes
 
