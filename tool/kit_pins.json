@@ -41,6 +41,14 @@
       "version": "0.1.0"
     },
     {
+      "package": "smart_analytics_kit",
+      "repo": "Keshab1997/smart_analytics_kit",
+      "tier": 1,
+      "main_lib": "lib/smart_analytics_kit.dart",
+      "deps_class": "light",
+      "version": "0.1.0"
+    },
+    {
       "package": "smart_app_lock_kit",
       "repo": "Keshab1997/smart_app_lock_kit",
       "tier": 1,
@@ -165,6 +173,14 @@
       "repo": "Keshab1997/smart_quiz_flashcard_kit",
       "tier": 1,
       "main_lib": "lib/smart_quiz_flashcard_kit.dart",
+      "deps_class": "light",
+      "version": "0.1.0"
+    },
+    {
+      "package": "smart_referral_kit",
+      "repo": "Keshab1997/smart_referral_kit",
+      "tier": 1,
+      "main_lib": "lib/smart_referral_kit.dart",
       "deps_class": "light",
       "version": "0.1.0"
     },

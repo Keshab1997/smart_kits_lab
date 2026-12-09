@@ -4,7 +4,7 @@
 Five checks, all stdlib, no Flutter SDK, offline:
 
   (a) schema      — tool/kit_pins.json is valid, complete and canonical:
-                    every field present, tiers 1|2 (29 + 6 = 35 kits), no
+                    every field present, tiers 1|2 (31 + 6 = 37 kits), no
                     duplicate packages, repo = Keshab1997/<package>,
                     main_lib = lib/<package>.dart, deps_class is pure|light|
                     platform, versions look like semver, tier-2 all "platform",
@@ -44,7 +44,7 @@ MAX_APPS = 50
 
 PIN_FIELDS = ("package", "repo", "tier", "main_lib", "deps_class", "version")
 DEPS_CLASSES = ("pure", "light", "platform")
-TIER1_COUNT, TIER2_COUNT = 29, 6
+TIER1_COUNT, TIER2_COUNT = 31, 6
 TOTAL = TIER1_COUNT + TIER2_COUNT
 SEMVER = re.compile(r"^\d+\.\d+\.\d+([-+][0-9A-Za-z.\-+]+)?$")
 

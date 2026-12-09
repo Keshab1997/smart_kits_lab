@@ -3,11 +3,11 @@
 
 # KIT_INDEX — which kit gives me which class/function
 
-**35 kits** · **453 symbols** · **0 fetch failures**
+**37 kits** · **478 symbols** · **0 fetch failures**
 
 Public top-level API per kit, generated from each repo's `lib/**/*.dart` (tarball of the default branch). Private (`_`) members, members inside classes, and `example/` code are excluded. Tier-1 kits are re-exported by `package:smart_core/smart_core.dart`; Tier-2 kits are **app-level** — depend on them directly. Versions and dependency classes come from `tool/kit_pins.json`; see [VERSION_CATALOG.md](../VERSION_CATALOG.md) for what each kit costs in dependencies and [MIGRATION.md](MIGRATION.md) for moving an app onto `smart_core`.
 
-Jump to: [`app_pulse_kit`](#app-pulse-kit) · [`bangla_kit`](#bangla-kit) · [`local_vault_backup`](#local-vault-backup) · [`smart_admin_kit`](#smart-admin-kit) · [`smart_ai_chat_kit`](#smart-ai-chat-kit) · [`smart_app_lock_kit`](#smart-app-lock-kit) · [`smart_charts_stats_kit`](#smart-charts-stats-kit) · [`smart_cloud_sync_kit`](#smart-cloud-sync-kit) · [`smart_crash_diagnostics_kit`](#smart-crash-diagnostics-kit) · [`smart_csv_whatsapp_kit`](#smart-csv-whatsapp-kit) · [`smart_design_kit`](#smart-design-kit) · [`smart_form_inputs_kit`](#smart-form-inputs-kit) · [`smart_game_hud_kit`](#smart-game-hud-kit) · [`smart_help_faq_kit`](#smart-help-faq-kit) · [`smart_image_prep_kit`](#smart-image-prep-kit) · [`smart_legal_consent_kit`](#smart-legal-consent-kit) · [`smart_onboarding_kit`](#smart-onboarding-kit) · [`smart_paywall_pro_kit`](#smart-paywall-pro-kit) · [`smart_pdf_export_kit`](#smart-pdf-export-kit) · [`smart_permission_kit`](#smart-permission-kit) · [`smart_quiz_flashcard_kit`](#smart-quiz-flashcard-kit) · [`smart_review_feedback`](#smart-review-feedback) · [`smart_search_filter_kit`](#smart-search-filter-kit) · [`smart_share_card`](#smart-share-card) · [`smart_state_views_kit`](#smart-state-views-kit) · [`smart_streaks_gamify_kit`](#smart-streaks-gamify-kit) · [`smart_supabase_kit`](#smart-supabase-kit) · [`smart_upi_qr_kit`](#smart-upi-qr-kit) · [`smart_voice_speech_kit`](#smart-voice-speech-kit) · [`admin_api_key_manager`](#admin-api-key-manager) · [`smart_ad_kit`](#smart-ad-kit) · [`smart_app_updater_kit`](#smart-app-updater-kit) · [`smart_firebase_kit`](#smart-firebase-kit) · [`smart_notify_kit`](#smart-notify-kit) · [`smart_ocr_ai_bridge`](#smart-ocr-ai-bridge)
+Jump to: [`app_pulse_kit`](#app-pulse-kit) · [`bangla_kit`](#bangla-kit) · [`local_vault_backup`](#local-vault-backup) · [`smart_admin_kit`](#smart-admin-kit) · [`smart_ai_chat_kit`](#smart-ai-chat-kit) · [`smart_analytics_kit`](#smart-analytics-kit) · [`smart_app_lock_kit`](#smart-app-lock-kit) · [`smart_charts_stats_kit`](#smart-charts-stats-kit) · [`smart_cloud_sync_kit`](#smart-cloud-sync-kit) · [`smart_crash_diagnostics_kit`](#smart-crash-diagnostics-kit) · [`smart_csv_whatsapp_kit`](#smart-csv-whatsapp-kit) · [`smart_design_kit`](#smart-design-kit) · [`smart_form_inputs_kit`](#smart-form-inputs-kit) · [`smart_game_hud_kit`](#smart-game-hud-kit) · [`smart_help_faq_kit`](#smart-help-faq-kit) · [`smart_image_prep_kit`](#smart-image-prep-kit) · [`smart_legal_consent_kit`](#smart-legal-consent-kit) · [`smart_onboarding_kit`](#smart-onboarding-kit) · [`smart_paywall_pro_kit`](#smart-paywall-pro-kit) · [`smart_pdf_export_kit`](#smart-pdf-export-kit) · [`smart_permission_kit`](#smart-permission-kit) · [`smart_quiz_flashcard_kit`](#smart-quiz-flashcard-kit) · [`smart_referral_kit`](#smart-referral-kit) · [`smart_review_feedback`](#smart-review-feedback) · [`smart_search_filter_kit`](#smart-search-filter-kit) · [`smart_share_card`](#smart-share-card) · [`smart_state_views_kit`](#smart-state-views-kit) · [`smart_streaks_gamify_kit`](#smart-streaks-gamify-kit) · [`smart_supabase_kit`](#smart-supabase-kit) · [`smart_upi_qr_kit`](#smart-upi-qr-kit) · [`smart_voice_speech_kit`](#smart-voice-speech-kit) · [`admin_api_key_manager`](#admin-api-key-manager) · [`smart_ad_kit`](#smart-ad-kit) · [`smart_app_updater_kit`](#smart-app-updater-kit) · [`smart_firebase_kit`](#smart-firebase-kit) · [`smart_notify_kit`](#smart-notify-kit) · [`smart_ocr_ai_bridge`](#smart-ocr-ai-bridge)
 
 ### app_pulse_kit
 
@@ -41,6 +41,7 @@ tier **1** · deps_class **light** · version **0.1.0** · re-exported by `smart
 | `PulseNoticeBuilder` | typedef | Custom builder for rendering a [PulseNotice]. |
 | `PulseNoticeSeverity` | enum | Visual severity of an in-app announcement banner. |
 | `PulseSourceException` | class | Exception thrown when a [PulseConfigSource] fails to load or parse config. |
+| `PulseStatusTokens` | class | Semantic status accents for `PulseNoticeBanner`. |
 | `PulseStorage` | class | Persistence contract for caching config, snoozes, and dismissed notices. |
 | `PulseStrings` | class | User-facing strings used by the built-in `app_pulse_kit` UI components. |
 | `PulseUrlHandler` | typedef | Optional custom URL opener callback (e.g. for testing or custom in-app routing). |
@@ -139,6 +140,24 @@ tier **1** · deps_class **light** · version **0.1.0** · re-exported by `smart
 | `AiQuotaController` | class |  |
 | `CallbackAiBackend` | class |  |
 | `FakeAiBackend` | class |  |
+
+### smart_analytics_kit
+
+tier **1** · deps_class **light** · version **0.1.0** · re-exported by `smart_core` · [`Keshab1997/smart_analytics_kit`](https://github.com/Keshab1997/smart_analytics_kit)
+
+| symbol | kind | one-line doc |
+| --- | --- | --- |
+| `AnalyticsClient` | class | Local event store: logs events into a bounded ring buffer in |
+| `AnalyticsEvent` | class | A single recorded product-analytics event. |
+| `AnalyticsSink` | class | Transport hook — the **only** way data leaves this kit. |
+| `EventLogList` | class | Themed, read-only view of [AnalyticsClient.recent] — newest first. |
+| `FunnelDefinition` | class | Declares a funnel: an ordered list of step ids under one id. |
+| `FunnelEvents` | class | Event names the funnel tracker writes. Three names keep the stored stream |
+| `FunnelProgress` | class | Conversion snapshot for one funnel, derived entirely from logged events. |
+| `FunnelTracker` | class | Logs funnel lifecycle events to an [AnalyticsClient] and derives progress. |
+| `MemoryAnalyticsSink` | class | A sink that keeps events in memory — handy for tests and debug screens. |
+| `NoopAnalyticsSink` | class | A sink that discards everything — the default when no transport is wired. |
+| `SessionTracker` | class | Tracks an app session across restarts: id, start time, last heartbeat. |
 
 ### smart_app_lock_kit
 
@@ -396,6 +415,21 @@ tier **1** · deps_class **light** · version **0.1.0** · re-exported by `smart
 | `QuizStrings` | class |  |
 | `Sm2Progress` | class |  |
 
+### smart_referral_kit
+
+tier **1** · deps_class **light** · version **0.1.0** · re-exported by `smart_core` · [`Keshab1997/smart_referral_kit`](https://github.com/Keshab1997/smart_referral_kit)
+
+| symbol | kind | one-line doc |
+| --- | --- | --- |
+| `buildInviteLink` | function | Builds an invite link for [code] on top of [base]. |
+| `InviteCode` | class | A9-character invite code:8 data characters plus1 checksum character. |
+| `InviteCodeField` | class | Formatted, validating invite-code input. |
+| `InviteLinkParser` | class | Pure-string invite-link parser — no network, no platform behaviour. |
+| `ParsedInvite` | class | An invite extracted from a link by [InviteLinkParser]. |
+| `ReferralStatus` | enum | Lifecycle of a referral attribution. |
+| `ReferralStatusCard` | class | Compact status card for the referral lifecycle. |
+| `ReferralStore` | class | Offline-first referral attribution backed by `shared_preferences`. |
+
 ### smart_review_feedback
 
 tier **1** · deps_class **light** · version **0.1.0** · re-exported by `smart_core` · [`Keshab1997/smart_review_feedback`](https://github.com/Keshab1997/smart_review_feedback)
@@ -414,6 +448,7 @@ tier **1** · deps_class **light** · version **0.1.0** · re-exported by `smart
 | `MultiFeedbackSink` | class | Delivers feedback to multiple sinks concurrently (succeeds if at least one |
 | `ReviewClock` | typedef | Clock callback for deterministic testing. |
 | `ReviewDiagnostics` | class | Non-PII diagnostic metadata automatically attached to a [FeedbackReport]. |
+| `ReviewSheetTokens` | class | Star-rating accent for the review sheet. |
 | `ReviewStateSnapshot` | class | Persisted engagement & cooldown state tracked by [SmartReviewController]. |
 | `ReviewStorage` | class | Persistence interface for [ReviewStateSnapshot]. |
 | `ReviewStrings` | class | User-facing strings for [SmartReviewSheet]. |
@@ -454,6 +489,7 @@ tier **1** · deps_class **pure** · version **0.1.0** · re-exported by `smart_
 | `ScoreShareCard` | class | Quiz / exam score challenge card (ideal for Quizbaaz, SpeakEasy). |
 | `ShareCardBrand` | class | Visual branding attached to every exported share card. |
 | `ShareCardCaption` | class | Helper to build clean English or বাংলা WhatsApp / Telegram share captions |
+| `ShareCardTokens` | class | Brand palette for exported share cards. |
 | `SmartShareCardCanvas` | class | Wraps a share card template inside a [RepaintBoundary] linked to |
 | `SmartShareCardController` | class | Controller that captures any [SmartShareCardCanvas] into crisp PNG bytes |
 | `StreakShareCard` | class | Streak / achievement milestone card (ideal for SpeakEasy, GrammarBondhu). |
@@ -513,6 +549,7 @@ tier **1** · deps_class **light** · version **0.1.0** · re-exported by `smart
 | `InvoiceBreakdown` | class |  |
 | `InvoiceCalculator` | class |  |
 | `UpiPaymentCard` | class |  |
+| `upiQrInkColor` | constant | Default ink colour for the UPI QR matrix. |
 | `UpiQrMatrixView` | class |  |
 | `UpiStrings` | class |  |
 | `UpiUriBuilder` | class |  |
@@ -567,6 +604,8 @@ tier **2** · deps_class **platform** · version **1.7.3** · app-level · [`Kes
 | `FreeModelFetchException` | class |  |
 | `FreeSource` | class | One free-model source in the directory. |
 | `FreeSourceKind` | enum | How a [FreeSource] relates to the models it serves. |
+| `googleBrandBlue` | constant | Google identity colours for provider badges. |
+| `googleBrandBlueLight` | constant |  |
 | `KeyAdminPalette` | class | State + accent colours for the admin screens, as a [ThemeExtension] so the |
 | `KeyCache` | class | Self-contained Hive cache for the key manager. The original app kept these |
 | `KeyCooldown` | class | A key on cooldown until [until] (set after a failed API call). |
@@ -709,4 +748,4 @@ tier **2** · deps_class **platform** · version **1.1.0** · app-level · [`Kes
 
 ---
 
-Generated by `tool/kit_index.py` — 35/35 kits indexed with at least one public symbol. Re-run after any kit release; the index is descriptive, never a substitute for the kit's own README.
+Generated by `tool/kit_index.py` — 37/37 kits indexed with at least one public symbol. Re-run after any kit release; the index is descriptive, never a substitute for the kit's own README.
