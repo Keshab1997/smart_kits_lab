@@ -35,8 +35,8 @@ per screen, and 16 working Tier-1 kit demos.
 | UPI QR | `smart_upi_qr_kit` | `UpiPaymentCard` / `UpiQrMatrixView` |
 | Consent sheet | `smart_legal_consent_kit` | `LegalSettingsSection` / `DomainDisclaimerBanner` |
 | PIN lock | `smart_app_lock_kit` | `AppLockSettingsTile` |
-| Analytics | `smart_analytics_kit` | session/funnel stats + event timeline (mock preview) |
-| Referral | `smart_referral_kit` | invite-code card + referral ledger (mock preview) |
+| Analytics | `smart_analytics_kit` | `AnalyticsClient` / `FunnelTracker` / `EventLogList` |
+| Referral | `smart_referral_kit` | `ReferralStore` / `InviteCodeField` / `ReferralStatusCard` |
 
 No substitutions were needed — every demo from the brief is implemented.
 

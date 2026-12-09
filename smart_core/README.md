@@ -109,7 +109,7 @@ Four presets — `SmartPreset.azure`, `.leaf`, `.noir`, `.pop` — each ship a l
 ## Smoke test — what it proves
 
 `test/smart_core_smoke_test.dart` imports **only** `package:smart_core/smart_core.dart`
-and runs **9 tests** covering:
+and runs **13 tests** covering:
 
 1. **Exports resolve** — a representative symbol per kit family is reachable
    from the single import (BanglaDigits, BanglaDate, ChartValueFormatter,
@@ -128,6 +128,9 @@ and runs **9 tests** covering:
    dark per preset), and the design widgets are reachable.
 7. **Widgets build** — `SmartEmptyStateView`, `SmartBarChart` and a
    `TextFormField` validated by `SmartValidators` all render together.
+8. **New Tier-1 kits through the umbrella** — `AnalyticsClient` logs an event
+   a `FunnelTracker` converts, and `InviteCode` + `buildInviteLink` +
+   `InviteLinkParser` round-trip a referral link.
 
 Run it:
 

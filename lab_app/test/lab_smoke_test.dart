@@ -162,6 +162,22 @@ void main() {
     expect(find.byType(AppLockSettingsTile), findsOneWidget);
     await _back(tester);
 
+    await _open(tester, 'Analytics Demo');
+    expect(find.byType(EventLogList), findsOneWidget);
+    expect(find.byType(SmartBarChart), findsOneWidget);
+    // Deterministic seed: funnel entered twice, completed once.
+    expect(find.text('50%'), findsOneWidget);
+    expect(find.text('funnel_enter'), findsWidgets);
+    await _back(tester);
+
+    await _open(tester, 'Referral Demo');
+    expect(find.byType(InviteCodeField), findsOneWidget);
+    expect(find.byType(ReferralStatusCard), findsOneWidget);
+    // Fresh mock store: no inviter recorded yet.
+    expect(find.text('No referral yet'), findsOneWidget);
+    expect(find.textContaining('/invite/'), findsOneWidget);
+    await _back(tester);
+
     // Unmount everything so no controller or ticker outlives the test.
     await tester.pumpWidget(const SizedBox.shrink());
   });

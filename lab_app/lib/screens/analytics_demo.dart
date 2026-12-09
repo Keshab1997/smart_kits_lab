@@ -1,26 +1,70 @@
 import 'package:flutter/material.dart'; // ignore: deprecated_member_use
 import 'package:smart_core/smart_core.dart';
 
-/// smart_analytics_kit demo: session + funnel stats and an event timeline
-/// over mock local data — a preview of the kit's offline event store.
+/// smart_analytics_kit demo, wired to the real kit: an [AnalyticsClient] ring
+/// buffer seeded with app + funnel events, a [FunnelTracker] deriving
+/// conversion from those events, and the kit's own [EventLogList] rendering
+/// the stored stream newest-first.
 ///
-/// Presentation only: every colour comes from the lab theme — born-clean,
-/// no hardcoded colour literals anywhere in this file.
-class AnalyticsDemoScreen extends StatelessWidget {
+/// Fully offline: the kit performs no network I/O, and the screen never
+/// touches a platform channel directly — persistence stays inside the kit.
+/// Every colour comes from the lab theme — no hardcoded literals.
+class AnalyticsDemoScreen extends StatefulWidget {
   const AnalyticsDemoScreen({super.key});
 
-  /// Mock timeline: (event, detail, kind).
-  static const List<(String, String, String)> events = <(String, String, String)>[
-    ('app_open', '09:14 · session_start', 'session'),
-    ('onboarding_step', '09:15 · step=2', 'step'),
-    ('invite_opened', '11:40 · source=share', 'invite'),
-    ('checkout_started', '14:02 · cart=3', 'funnel'),
-    ('purchase_completed', '14:05 · order=1042', 'goal'),
-  ];
+  @override
+  State<AnalyticsDemoScreen> createState() => _AnalyticsDemoScreenState();
+}
+
+class _AnalyticsDemoScreenState extends State<AnalyticsDemoScreen> {
+  late final AnalyticsClient _client;
+  late final FunnelTracker _funnels;
+  late final String _sessionId;
+  var _taps = 0;
+
+  static const _funnelId = 'claim_invite';
+
+  @override
+  void initState() {
+    super.initState();
+    _client = AnalyticsClient();
+    _funnels = FunnelTracker(_client);
+    _sessionId = SessionTracker().start();
+    // Deterministic seed: 3 app events + a funnel entered twice and
+    // completed once, so the screen always opens on 50% conversion.
+    _client.log('app_open', <String, Object?>{'lang': 'bn'});
+    _client.log('invite_opened', <String, Object?>{'source': 'share'});
+    _client.log('checkout_started', <String, Object?>{'cart_items': 3});
+    _funnels.enter(_funnelId);
+    _funnels.step(_funnelId, 'enter_code');
+    _funnels.complete(_funnelId);
+    _funnels.enter(_funnelId);
+  }
+
+  @override
+  void dispose() {
+    _client.dispose();
+    super.dispose();
+  }
+
+  void _logTap() {
+    _taps++;
+    _client.log('demo_tap', <String, Object?>{'n': _taps});
+    setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final progress = _funnels.progress(_funnelId);
+    final events = _client.recent;
+    final conversionPct = (progress.conversion * 100).round();
+    final bars = <ChartBarDatum>[
+      ChartBarDatum(label: 'Entered', value: progress.entered.toDouble()),
+      for (final step in progress.stepCounts.entries)
+        ChartBarDatum(label: step.key, value: step.value.toDouble()),
+      ChartBarDatum(label: 'Completed', value: progress.completed.toDouble()),
+    ];
     return Scaffold(
       appBar: AppBar(title: const Text('Analytics Demo')),
       body: ListView(
@@ -28,84 +72,78 @@ class AnalyticsDemoScreen extends StatelessWidget {
         children: <Widget>[
           const SmartSectionTitle(
             title: 'Sessions',
-            subtitle: 'Last 7 days · stored on device',
+            subtitle: 'Local event store · no network, ever',
           ),
-          const Row(
+          Row(
             children: <Widget>[
               Expanded(
                 child: SmartStatTile(
-                  label: 'Sessions',
-                  value: '1,284',
+                  label: 'Events',
+                  value: '${events.length}',
                   icon: Icons.timeline_rounded,
                 ),
               ),
-              SizedBox(width: 12),
+              const SizedBox(width: 12),
               Expanded(
                 child: SmartStatTile(
-                  label: 'Active users',
-                  value: '312',
+                  label: 'Conversion',
+                  value: '$conversionPct%',
                   icon: Icons.group_rounded,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 8),
-          const Row(
+          Row(
             children: <Widget>[
               Expanded(
                 child: SmartStatTile(
-                  label: 'Retention',
-                  value: '46%',
+                  label: 'Funnel entered',
+                  value: '${progress.entered}',
                   icon: Icons.repeat_rounded,
                 ),
               ),
-              SizedBox(width: 12),
+              const SizedBox(width: 12),
               Expanded(
                 child: SmartStatTile(
-                  label: 'Events',
-                  value: '5.2k',
+                  label: 'Completed',
+                  value: '${progress.completed}',
                   icon: Icons.bolt_rounded,
                 ),
               ),
             ],
           ),
+          const SizedBox(height: 8),
+          Text(
+            'Session $_sessionId · stored on device',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
           const SizedBox(height: 24),
           const SmartSectionTitle(
             title: 'Funnel',
-            subtitle: 'Onboarding → first invite',
+            subtitle: 'claim_invite · derived from stored events',
           ),
-          const SmartBarChart(
-            items: <ChartBarDatum>[
-              ChartBarDatum(label: 'Opened', value: 1000),
-              ChartBarDatum(label: 'Signed up', value: 640),
-              ChartBarDatum(label: 'Invited', value: 380),
-              ChartBarDatum(label: 'Converted', value: 210),
-            ],
-          ),
+          SmartBarChart(items: bars),
           const SizedBox(height: 24),
           const SmartSectionTitle(
-            title: 'Event timeline',
-            subtitle: 'Newest first',
+            title: 'Event log',
+            subtitle: 'Newest first · the kit’s own widget',
             trailing: SmartBadge('local'),
           ),
-          for (final (name, detail, kind) in events)
-            Card(
-              margin: const EdgeInsets.only(bottom: 8),
-              child: ListTile(
-                leading: Icon(
-                  Icons.event_rounded,
-                  color: theme.colorScheme.primary,
-                ),
-                title: Text(name, style: theme.textTheme.bodyLarge),
-                subtitle: Text(
-                  detail,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                trailing: SmartBadge(kind),
-              ),
-            ),
+          SizedBox(
+            height: 320,
+            child: EventLogList(client: _client),
+          ),
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            onPressed: _logTap,
+            icon: const Icon(Icons.add_rounded),
+            label: const Text('Log demo event'),
+          ),
         ],
       ),
     );

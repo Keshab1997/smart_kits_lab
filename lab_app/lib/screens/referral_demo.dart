@@ -1,29 +1,68 @@
 import 'package:flutter/material.dart'; // ignore: deprecated_member_use
 import 'package:smart_core/smart_core.dart';
 
-/// smart_referral_kit demo: invite flow (code → link → status) plus a mock
-/// referral ledger — a preview of the kit's attribution store.
+/// smart_referral_kit demo, wired to the real kit: a [ReferralStore] owns the
+/// stable per-user code, [buildInviteLink] + [InviteLinkParser] round-trip it
+/// through a link, and the kit's own [InviteCodeField] + [ReferralStatusCard]
+/// render the input and the attribution lifecycle.
 ///
-/// Presentation only: every colour comes from the lab theme — born-clean,
-/// no hardcoded colour literals anywhere in this file.
-class ReferralDemoScreen extends StatelessWidget {
+/// Fully offline: pure string assembly plus `shared_preferences` inside the
+/// kit — the screen never touches a platform channel directly. Every colour
+/// comes from the lab theme — no hardcoded literals.
+class ReferralDemoScreen extends StatefulWidget {
   const ReferralDemoScreen({super.key});
 
-  /// Mock invite code shown on the card.
-  static const String demoCode = 'QR7K2M9XA';
+  @override
+  State<ReferralDemoScreen> createState() => _ReferralDemoScreenState();
+}
 
-  /// Mock ledger: (who, code, when, status).
-  static const List<(String, String, String, String)> ledger =
-      <(String, String, String, String)>[
-    ('Ananya S.', 'QR7K2M9XA', '2 days ago', 'converted'),
-    ('Ravi P.', 'M2QX9PTF', '5 days ago', 'pending'),
-    ('Meera D.', '9XABCD12', '1 week ago', 'converted'),
-  ];
+class _ReferralDemoScreenState extends State<ReferralDemoScreen> {
+  final ReferralStore _store = ReferralStore(storageKey: 'lab_referral');
+  late Future<_ReferralSnapshot> _snapshot;
 
-  void _copyMockLink(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Invite link copied (mock)')),
+  static const _linkBase = 'https://example.com';
+
+  @override
+  void initState() {
+    super.initState();
+    _snapshot = _load();
+  }
+
+  Future<_ReferralSnapshot> _load() async {
+    final code = await _store.ensureMyCode();
+    final status = await _store.status;
+    final inviter = await _store.inviterCode;
+    final link = buildInviteLink(code, base: _linkBase);
+    final parsed = InviteLinkParser.parse(link);
+    return _ReferralSnapshot(
+      code: code,
+      link: link,
+      parsedSource: parsed?.source ?? 'invalid',
+      status: status,
+      inviter: inviter,
     );
+  }
+
+  void _refresh() {
+    if (!mounted) return;
+    setState(() {
+      _snapshot = _load();
+    });
+  }
+
+  Future<void> _simulateInvite() async {
+    await _store.recordInviter(InviteCode.generate().value, source: 'demo');
+    _refresh();
+  }
+
+  Future<void> _markConverted() async {
+    await _store.markConverted();
+    _refresh();
+  }
+
+  Future<void> _claimFieldCode(InviteCode code) async {
+    await _store.recordInviter(code.value, source: 'field');
+    _refresh();
   }
 
   @override
@@ -31,157 +70,119 @@ class ReferralDemoScreen extends StatelessWidget {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: const Text('Referral Demo')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: <Widget>[
-          const SmartSectionTitle(
-            title: 'Your invite code',
-            subtitle: 'The kit builds the text — your app does the sharing',
-          ),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    demoCode,
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 8,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'https://example.com/invite/$demoCode',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
+      body: FutureBuilder<_ReferralSnapshot>(
+        future: _snapshot,
+        builder: (BuildContext context, AsyncSnapshot<_ReferralSnapshot> snap) {
+          final data = snap.data;
+          if (data == null) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: <Widget>[
+              const SmartSectionTitle(
+                title: 'Your invite code',
+                subtitle: 'Stable per user · owned by ReferralStore',
+              ),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      FilledButton.icon(
-                        onPressed: () => _copyMockLink(context),
-                        icon: const Icon(Icons.copy_rounded),
-                        label: const Text('Copy link'),
+                      Text(
+                        data.code,
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 8,
+                        ),
                       ),
-                      const SizedBox(width: 8),
-                      OutlinedButton.icon(
-                        onPressed: () => _copyMockLink(context),
-                        icon: const Icon(Icons.share_rounded),
-                        label: const Text('Share…'),
+                      const SizedBox(height: 8),
+                      Text(
+                        data.link,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ),
+                ),
+              ),
+              const SizedBox(height: 24),
+              const SmartSectionTitle(
+                title: 'Round trip',
+                subtitle: 'Parsed back from the link',
+              ),
+              Row(
+                children: <Widget>[
+                  SmartBadge(data.parsedSource),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'link → ${data.parsedSource} → ${data.code}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ),
                 ],
               ),
-            ),
-          ),
-          const SizedBox(height: 24),
-          const SmartSectionTitle(
-            title: 'Invite flow',
-            subtitle: 'Share → sign up → convert',
-          ),
-          Card(
-            child: Column(
-              children: <Widget>[
-                ListTile(
-                  leading: Icon(
-                    Icons.check_circle_rounded,
-                    color: theme.colorScheme.primary,
-                  ),
-                  title: const Text('Share your link'),
-                  trailing: const SmartBadge('done'),
-                ),
-                ListTile(
-                  leading: Icon(
-                    Icons.check_circle_rounded,
-                    color: theme.colorScheme.primary,
-                  ),
-                  title: const Text('Friend signs up'),
-                  trailing: const SmartBadge('done'),
-                ),
-                ListTile(
-                  leading: Icon(
-                    Icons.radio_button_unchecked_rounded,
-                    color: theme.colorScheme.outline,
-                  ),
-                  title: const Text('First purchase'),
-                  trailing: const SmartBadge('waiting'),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-          const SmartSectionTitle(
-            title: 'Status',
-            subtitle: 'Attribution resolved offline',
-          ),
-          Card(
-            child: ListTile(
-              leading: Icon(
-                Icons.verified_rounded,
-                color: theme.colorScheme.tertiary,
+              const SizedBox(height: 24),
+              const SmartSectionTitle(
+                title: 'Have a code?',
+                subtitle: 'Checksum-validated · submit claims it',
               ),
-              title: const Text('Referral converted'),
-              subtitle: Text('Invited by $demoCode · 2 days ago'),
-              trailing: const SmartBadge('converted', tone: SmartBadgeTone.secondary),
-            ),
-          ),
-          const SizedBox(height: 24),
-          const SmartSectionTitle(
-            title: 'Referral ledger',
-            subtitle: 'Mock records',
-            trailing: SmartBadge('mock'),
-          ),
-          const Row(
-            children: <Widget>[
-              Expanded(
-                child: SmartStatTile(
-                  label: 'Invited',
-                  value: '12',
-                  icon: Icons.person_add_alt_1_rounded,
-                ),
+              InviteCodeField(onSubmit: _claimFieldCode),
+              const SizedBox(height: 24),
+              const SmartSectionTitle(
+                title: 'Attribution',
+                subtitle: 'Lifecycle in the store',
               ),
-              SizedBox(width: 12),
-              Expanded(
-                child: SmartStatTile(
-                  label: 'Converted',
-                  value: '3',
-                  icon: Icons.verified_rounded,
-                ),
+              ReferralStatusCard(
+                status: data.status,
+                inviterCode: data.inviter,
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: FilledButton.tonal(
+                      onPressed: _simulateInvite,
+                      child: const Text('Simulate invite'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: _markConverted,
+                      child: const Text('Mark converted'),
+                    ),
+                  ),
+                ],
               ),
             ],
-          ),
-          const SizedBox(height: 8),
-          for (final (who, code, ago, status) in ledger)
-            Card(
-              margin: const EdgeInsets.only(bottom: 8),
-              child: ListTile(
-                leading: Icon(
-                  Icons.person_rounded,
-                  color: theme.colorScheme.primary,
-                ),
-                title: Text(who, style: theme.textTheme.bodyLarge),
-                subtitle: Text(
-                  '$code · $ago',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                trailing: SmartBadge(
-                  status,
-                  tone: status == 'converted'
-                      ? SmartBadgeTone.secondary
-                      : SmartBadgeTone.tertiary,
-                ),
-              ),
-            ),
-        ],
+          );
+        },
       ),
     );
   }
+}
+
+/// One consistent read of the store plus the link round-trip.
+class _ReferralSnapshot {
+  const _ReferralSnapshot({
+    required this.code,
+    required this.link,
+    required this.parsedSource,
+    required this.status,
+    this.inviter,
+  });
+
+  final String code;
+  final String link;
+  final String parsedSource;
+  final ReferralStatus status;
+  final String? inviter;
 }
