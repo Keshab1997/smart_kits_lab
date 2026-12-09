@@ -1,7 +1,7 @@
 name: smart_core
 description: >-
   Umbrella package for the Smart Kits family — re-exports every Tier-1 kit
-  behind one import, so an app depends on a single package instead of 28.
+  behind one import, so an app depends on a single package instead of 31.
 version: 0.1.0
 publish_to: none
 repository: https://github.com/Keshab1997/smart_kits_lab
@@ -14,7 +14,7 @@ dependencies:
   flutter:
     sdk: flutter
 
-  # Tier-1 kits (29) — umbrella git deps, no ref pin.
+  # Tier-1 kits (31) — umbrella git deps, no ref pin.
   app_pulse_kit:
     git:
       url: https://github.com/Keshab1997/app_pulse_kit.git
@@ -27,6 +27,9 @@ dependencies:
   smart_admin_kit:
     git:
       url: https://github.com/Keshab1997/smart_admin_kit.git
+  smart_analytics_kit:
+    git:
+      url: https://github.com/Keshab1997/smart_analytics_kit.git
   smart_ai_chat_kit:
     git:
       url: https://github.com/Keshab1997/smart_ai_chat_kit.git
@@ -78,6 +81,9 @@ dependencies:
   smart_quiz_flashcard_kit:
     git:
       url: https://github.com/Keshab1997/smart_quiz_flashcard_kit.git
+  smart_referral_kit:
+    git:
+      url: https://github.com/Keshab1997/smart_referral_kit.git
   smart_review_feedback:
     git:
       url: https://github.com/Keshab1997/smart_review_feedback.git

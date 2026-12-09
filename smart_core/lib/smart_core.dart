@@ -13,13 +13,14 @@
 library;
 
 // ---------------------------------------------------------------------------
-// Tier-1 kits (29)
+// Tier-1 kits (31)
 // ---------------------------------------------------------------------------
 
 export 'package:app_pulse_kit/app_pulse_kit.dart';
 export 'package:bangla_kit/bangla_kit.dart';
 export 'package:local_vault_backup/local_vault_backup.dart';
 export 'package:smart_admin_kit/smart_admin_kit.dart';
+export 'package:smart_analytics_kit/smart_analytics_kit.dart';
 export 'package:smart_ai_chat_kit/smart_ai_chat_kit.dart';
 export 'package:smart_app_lock_kit/smart_app_lock_kit.dart';
 export 'package:smart_charts_stats_kit/smart_charts_stats_kit.dart';
@@ -37,6 +38,7 @@ export 'package:smart_paywall_pro_kit/smart_paywall_pro_kit.dart';
 export 'package:smart_permission_kit/smart_permission_kit.dart';
 export 'package:smart_pdf_export_kit/smart_pdf_export_kit.dart';
 export 'package:smart_quiz_flashcard_kit/smart_quiz_flashcard_kit.dart';
+export 'package:smart_referral_kit/smart_referral_kit.dart';
 export 'package:smart_review_feedback/smart_review_feedback.dart';
 export 'package:smart_search_filter_kit/smart_search_filter_kit.dart';
 export 'package:smart_share_card/smart_share_card.dart';

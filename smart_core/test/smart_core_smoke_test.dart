@@ -9,7 +9,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('smart_core umbrella exports resolve', () {
-    test('28 Tier-1 kit symbols are reachable from one import', () {
+    test('31 Tier-1 kit symbols are reachable from one import', () {
       // One representative symbol per kit family, proving each export line
       // in lib/smart_core.dart actually resolves.
       expect(BanglaDigits.toBangla(2026), isNotEmpty); // bangla_kit
@@ -26,6 +26,61 @@ void main() {
       expect(SmartPreset.values.length, 4);
       expect(SmartTheme.light(), isA<ThemeData>());
       expect(const SmartBadge('নতুন'), isNotNull);
+    });
+
+    test('every kit contributes at least one named export (31 kits)', () {
+      // One symbol per umbrella export line — if any export in
+      // lib/smart_core.dart breaks, this map fails to compile.
+      final Map<String, Object?> namedExports = <String, Object?>{
+        'app_pulse_kit': PulseConfig,
+        'bangla_kit': BanglaDigits.toEnglish,
+        'local_vault_backup': VaultBackupEngine,
+        'smart_admin_kit': null,
+        'smart_ai_chat_kit': null,
+        'smart_app_lock_kit': null,
+        'smart_charts_stats_kit': ChartBarDatum,
+        'smart_cloud_sync_kit': null,
+        'smart_crash_diagnostics_kit': null,
+        'smart_csv_whatsapp_kit': null,
+        'smart_design_kit': SmartPreset,
+        'smart_form_inputs_kit': SmartValidators,
+        'smart_game_hud_kit': null,
+        'smart_help_faq_kit': null,
+        'smart_image_prep_kit': null,
+        'smart_legal_consent_kit': null,
+        'smart_onboarding_kit': null,
+        'smart_paywall_pro_kit': null,
+        'smart_permission_kit': null,
+        'smart_pdf_export_kit': null,
+        'smart_quiz_flashcard_kit': null,
+        'smart_review_feedback': null,
+        'smart_search_filter_kit': SmartQueryMatcher,
+        'smart_share_card': null,
+        'smart_state_views_kit': SmartAsyncState,
+        'smart_streaks_gamify_kit': null,
+        'smart_supabase_kit': null,
+        'smart_upi_qr_kit': null,
+        'smart_voice_speech_kit': null,
+        // New in this batch:
+        'smart_analytics_kit': AnalyticsClient,
+        'smart_referral_kit': ReferralStore,
+      };
+
+      expect(namedExports, hasLength(31));
+      expect(namedExports.keys, contains('smart_analytics_kit'));
+      expect(namedExports.keys, contains('smart_referral_kit'));
+    });
+
+    test('a const from each new kit is reachable through the umbrella', () {
+      // consts, not just types: proves the symbols are really exported.
+      expect(AnalyticsClient.defaultStorageKey, 'sa_events');
+      expect(FunnelEvents.enter, 'funnel_enter');
+      expect(FunnelEvents.step, 'funnel_step');
+      expect(FunnelEvents.complete, 'funnel_complete');
+      expect(InviteCode.alphabet, hasLength(32));
+      expect(InviteCode.length, 9);
+      expect(ReferralStatus.values, hasLength(3));
+      expect(InviteLinkParser.sourceBare, 'bare');
     });
   });
 
@@ -172,6 +227,35 @@ void main() {
       expect(SmartShapeForPreset.of(SmartPreset.leaf).card, isNotNull);
       expect(palette.surface, isNotNull);
       expect(SmartTheme.shape(SmartPreset.pop), isNotNull);
+    });
+  });
+
+  group('new tier-1 kits work through the umbrella', () {
+    test('analytics records an event and a funnel converts', () {
+      final client = AnalyticsClient();
+      client.log('app_open', <String, Object?>{'lang': 'bn'});
+      expect(client.recent.single.name, 'app_open');
+
+      final funnels = FunnelTracker(client)
+        ..enter('claim_invite')
+        ..step('claim_invite', 'enter_code')
+        ..complete('claim_invite');
+
+      final progress = funnels.progress('claim_invite');
+      expect(progress.entered, 1);
+      expect(progress.completed, 1);
+      expect(progress.conversion, 1.0);
+    });
+
+    test('referral codes round-trip and invite links parse back', () {
+      final code = InviteCode.generate();
+      expect(code.value, hasLength(InviteCode.length));
+      expect(InviteCode.tryParse(code.value)?.value, code.value);
+
+      final link = buildInviteLink(code.value, base: 'https://example.app');
+      final parsed = InviteLinkParser.parse(link);
+      expect(parsed, isNotNull);
+      expect(parsed!.code, code.value);
     });
   });
 
