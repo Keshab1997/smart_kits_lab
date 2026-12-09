@@ -69,5 +69,10 @@ Then delete the individual kit git-deps this umbrella already covers
 ## CI
 
 `Flutter CI` workflow (`workflow_dispatch` only — the Captain dispatches one
-run per batch): matrix over `smart_core` + `lab_app` → `flutter pub get`,
-`flutter analyze --fatal-infos`, `flutter test`.
+run per batch), two jobs:
+
+* **`compat gates (no Flutter)`** — `tool/compat_check.py`, `tool/preflight.py`
+  and the `tool/tests` stdlib unittest suite, so pin/catalog/inventory drift
+  fails in under a minute without a Flutter SDK.
+* **`smart_core` + `lab_app`** (matrix) — `flutter pub get`,
+  `flutter analyze --fatal-infos`, `flutter test`.

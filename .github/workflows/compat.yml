@@ -16,6 +16,11 @@ jobs:
       - name: tool/preflight.py
         run: python3 tool/preflight.py
 
+      # Guards the generators themselves (inventory parsing, monorepo pubspec
+      # paths, pin resolution). Stdlib unittest, no network, no Flutter.
+      - name: tool/tests (stdlib unittest)
+        run: python3 -m unittest discover -s tool/tests -p 'test_*.py' -v
+
   package:
     name: ${{ matrix.package }}
     runs-on: ubuntu-latest

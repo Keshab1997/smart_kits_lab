@@ -192,6 +192,7 @@ python3 tool/gen_catalog.py && sha1sum VERSION_CATALOG.md   # same hash
 
 # 2. cheap repo gate
 python3 tool/preflight.py              # exit 0 required
+python3 -m unittest discover -s tool/tests -p 'test_*.py'   # tool tests
 
 # 3. no stale per-kit dependency survives
 rg -n "Keshab1997/(app_pulse_kit|bangla_kit|local_vault_backup|smart_[a-z_]+)" \
