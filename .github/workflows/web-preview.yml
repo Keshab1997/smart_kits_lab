@@ -21,6 +21,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 # All previews share one gh-pages branch — run alone, never cancel mid-push.
 concurrency:
