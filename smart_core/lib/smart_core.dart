@@ -13,7 +13,7 @@
 library;
 
 // ---------------------------------------------------------------------------
-// Tier-1 kits (28)
+// Tier-1 kits (29)
 // ---------------------------------------------------------------------------
 
 export 'package:app_pulse_kit/app_pulse_kit.dart';
@@ -25,6 +25,7 @@ export 'package:smart_app_lock_kit/smart_app_lock_kit.dart';
 export 'package:smart_charts_stats_kit/smart_charts_stats_kit.dart';
 export 'package:smart_cloud_sync_kit/smart_cloud_sync_kit.dart';
 export 'package:smart_crash_diagnostics_kit/smart_crash_diagnostics_kit.dart';
+export 'package:smart_design_kit/smart_design_kit.dart';
 export 'package:smart_csv_whatsapp_kit/smart_csv_whatsapp_kit.dart';
 export 'package:smart_form_inputs_kit/smart_form_inputs_kit.dart';
 export 'package:smart_game_hud_kit/smart_game_hud_kit.dart';

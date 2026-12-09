@@ -1,7 +1,7 @@
 # smart_core
 
 Umbrella package for the **Smart Kits** family. One dependency, one import,
-28 Tier-1 Flutter kits.
+29 Tier-1 Flutter kits.
 
 ```yaml
 dependencies:
@@ -22,7 +22,7 @@ Every kit's public API becomes available through that single import — no
 - SDK: Dart `>=3.4.0 <4.0.0`, Flutter `>=3.22.0`
 - `publish_to: none` — this package ships by git/path, never to pub.dev
 
-## What's inside — 28 Tier-1 kits
+## What's inside — 29 Tier-1 kits
 
 | # | Kit | Umbrella export |
 |---|---|---|
@@ -35,35 +35,39 @@ Every kit's public API becomes available through that single import — no
 | 7 | `smart_charts_stats_kit` | ✅ |
 | 8 | `smart_cloud_sync_kit` | ✅ |
 | 9 | `smart_crash_diagnostics_kit` | ✅ |
-| 10 | `smart_csv_whatsapp_kit` | ✅ |
-| 11 | `smart_form_inputs_kit` | ✅ |
-| 12 | `smart_game_hud_kit` | ✅ |
-| 13 | `smart_help_faq_kit` | ✅ |
-| 14 | `smart_image_prep_kit` | ✅ |
-| 15 | `smart_legal_consent_kit` | ✅ |
-| 16 | `smart_onboarding_kit` | ✅ |
-| 17 | `smart_paywall_pro_kit` | ✅ |
-| 18 | `smart_permission_kit` | ✅ |
-| 19 | `smart_pdf_export_kit` | ✅ |
-| 20 | `smart_quiz_flashcard_kit` | ✅ |
-| 21 | `smart_review_feedback` | ✅ |
-| 22 | `smart_search_filter_kit` | ✅ |
-| 23 | `smart_share_card` | ✅ |
-| 24 | `smart_state_views_kit` | ✅ |
-| 25 | `smart_streaks_gamify_kit` | ✅ |
-| 26 | `smart_supabase_kit` | ✅ |
-| 27 | `smart_upi_qr_kit` | ✅ |
-| 28 | `smart_voice_speech_kit` | ✅ |
+| 10 | `smart_design_kit` | ✅ |
+| 11 | `smart_csv_whatsapp_kit` | ✅ |
+| 12 | `smart_form_inputs_kit` | ✅ |
+| 13 | `smart_game_hud_kit` | ✅ |
+| 14 | `smart_help_faq_kit` | ✅ |
+| 15 | `smart_image_prep_kit` | ✅ |
+| 16 | `smart_legal_consent_kit` | ✅ |
+| 17 | `smart_onboarding_kit` | ✅ |
+| 18 | `smart_paywall_pro_kit` | ✅ |
+| 19 | `smart_permission_kit` | ✅ |
+| 20 | `smart_pdf_export_kit` | ✅ |
+| 21 | `smart_quiz_flashcard_kit` | ✅ |
+| 22 | `smart_review_feedback` | ✅ |
+| 23 | `smart_search_filter_kit` | ✅ |
+| 24 | `smart_share_card` | ✅ |
+| 25 | `smart_state_views_kit` | ✅ |
+| 26 | `smart_streaks_gamify_kit` | ✅ |
+| 27 | `smart_supabase_kit` | ✅ |
+| 28 | `smart_upi_qr_kit` | ✅ |
+| 29 | `smart_voice_speech_kit` | ✅ |
 
-All 28 are pulled as **git dependencies** (`https://github.com/Keshab1997/<kit>.git`,
+All 29 are pulled as **git dependencies** (`https://github.com/Keshab1997/<kit>.git`,
 no `ref` pin — each umbrella resolves to the kits' `main`). The export line for
 each one is `export 'package:<kit>/<kit>.dart';`.
 
 ## Not re-exported
 
-**No kit is hidden.** A pre-scan found zero symbol collisions across the 28
+**No kit is hidden.** A pre-scan found zero symbol collisions across the 29
 Tier-1 libraries, and `flutter analyze` confirms it — so the barrel re-exports
-every kit in full, with no `hide` clauses.
+every kit in full, with no `hide` clauses. `smart_design_kit` was verified the
+same way: `SmartTheme`, `SmartPreset`, `SmartPalette`, `SmartShape`, `SmartType`,
+`SmartBadge`, `SmartHeroHeader`, `SmartSectionTitle` and `SmartStatTile` are all
+collision-free against the other 28.
 
 **Tier-2 kits are deliberately excluded** — depend on them directly when you
 need them:
@@ -82,10 +86,28 @@ SharedPreferences.setMockInitialValues({}); // tests
 final prefs = await SharedPreferences.getInstance(); // app
 ```
 
+## Design system — `smart_design_kit`
+
+The umbrella carries the fleet's token-driven Material 3 design system, so a
+new app gets its whole theme from the same one import:
+
+```dart
+import 'package:smart_core/smart_core.dart';
+
+MaterialApp(
+  theme: SmartTheme.light(preset: SmartPreset.leaf),
+  darkTheme: SmartTheme.dark(preset: SmartPreset.noir),
+);
+```
+
+Four presets — `SmartPreset.azure`, `.leaf`, `.noir`, `.pop` — each ship a light
+**and** a dark `ThemeData`, plus raw `SmartPalette` tokens for painters and the
+`SmartBadge` / `SmartHeroHeader` / `SmartSectionTitle` / `SmartStatTile` widgets.
+
 ## Smoke test — what it proves
 
 `test/smart_core_smoke_test.dart` imports **only** `package:smart_core/smart_core.dart`
-and checks:
+and runs **9 tests** covering:
 
 1. **Exports resolve** — a representative symbol per kit family is reachable
    from the single import (BanglaDigits, BanglaDate, ChartValueFormatter,
@@ -99,7 +121,10 @@ and checks:
    fold into `SmartAsyncState.data`, no-hits into `SmartAsyncState.empty`.
 5. **smart_streaks_gamify_kit** — a SharedPreferences-backed streak survives a
    controller reload (mock prefs via `SharedPreferences.setMockInitialValues`).
-6. **Widgets build** — `SmartEmptyStateView`, `SmartBarChart` and a
+6. **Design system** — `SmartTheme.light()`/`.dark()` build for all four
+   presets, `SmartPalette.of(preset, brightness).primary` resolves (and light ≠
+   dark per preset), and the design widgets are reachable.
+7. **Widgets build** — `SmartEmptyStateView`, `SmartBarChart` and a
    `TextFormField` validated by `SmartValidators` all render together.
 
 Run it:

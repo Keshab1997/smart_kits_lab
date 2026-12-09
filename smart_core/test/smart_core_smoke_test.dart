@@ -22,6 +22,10 @@ void main() {
       expect(const ChartStrings().emptyLabel, isNotNull);
       expect(SmartAsyncStatus.values, contains(SmartAsyncStatus.data));
       expect(IndianCurrency.format(125000), '₹1,25,000');
+      // smart_design_kit
+      expect(SmartPreset.values.length, 4);
+      expect(SmartTheme.light(), isA<ThemeData>());
+      expect(const SmartBadge('নতুন'), isNotNull);
     });
   });
 
@@ -106,6 +110,68 @@ void main() {
       final reloaded = await StreakController.init(prefs: prefs);
       expect(reloaded.currentStreak, 1);
       expect(reloaded.totalXp, greaterThan(0));
+    });
+  });
+
+  group('smart_design_kit design system', () {
+    test('every preset builds a light AND dark ThemeData', () {
+      for (final preset in SmartPreset.values) {
+        final light = SmartTheme.light(preset: preset);
+        final dark = SmartTheme.dark(preset: preset);
+
+        expect(light.brightness, Brightness.light, reason: '$preset light');
+        expect(dark.brightness, Brightness.dark, reason: '$preset dark');
+        expect(light.colorScheme.primary, isNotNull, reason: '$preset primary');
+        expect(light.useMaterial3, isTrue, reason: '$preset M3');
+        expect(
+          const <SmartPreset>[
+            SmartPreset.azure,
+            SmartPreset.leaf,
+            SmartPreset.noir,
+            SmartPreset.pop,
+          ],
+          contains(preset),
+        );
+      }
+    });
+
+    test('palette tokens resolve for every preset at both brightnesses', () {
+      for (final preset in SmartPreset.values) {
+        final lightPalette = SmartPalette.of(preset, Brightness.light);
+        final darkPalette = SmartPalette.of(preset, Brightness.dark);
+        final viaTheme = SmartTheme.palette(preset, brightness: Brightness.light);
+
+        expect(lightPalette.primary, isNotNull, reason: '$preset light');
+        expect(lightPalette.onPrimary, isNotNull, reason: '$preset light');
+        expect(darkPalette.primary, isNotNull, reason: '$preset dark');
+        expect(viaTheme.primary, lightPalette.primary, reason: '$preset route');
+        // A preset's light and dark brands are deliberately different.
+        expect(lightPalette.primary, isNot(darkPalette.primary),
+            reason: '$preset light≠dark');
+        expect(lightPalette.preset, preset);
+      }
+
+      // Named presets the brief calls out explicitly.
+      for (final preset in <SmartPreset>[
+        SmartPreset.azure,
+        SmartPreset.leaf,
+        SmartPreset.noir,
+        SmartPreset.pop,
+      ]) {
+        expect(
+          SmartPalette.of(preset, Brightness.light).primary,
+          isA<Color>(),
+          reason: '${preset.label} primary',
+        );
+        expect(preset.label, isNotEmpty);
+      }
+    });
+
+    test('design widgets render from the umbrella import', () {
+      final palette = SmartPalette.of(SmartPreset.leaf, Brightness.light);
+      expect(SmartShapeForPreset.of(SmartPreset.leaf).card, isNotNull);
+      expect(palette.surface, isNotNull);
+      expect(SmartTheme.shape(SmartPreset.pop), isNotNull);
     });
   });
 

@@ -14,7 +14,7 @@ dependencies:
   flutter:
     sdk: flutter
 
-  # Tier-1 kits (28) — umbrella git deps, no ref pin.
+  # Tier-1 kits (29) — umbrella git deps, no ref pin.
   app_pulse_kit:
     git:
       url: https://github.com/Keshab1997/app_pulse_kit.git
@@ -42,6 +42,9 @@ dependencies:
   smart_crash_diagnostics_kit:
     git:
       url: https://github.com/Keshab1997/smart_crash_diagnostics_kit.git
+  smart_design_kit:
+    git:
+      url: https://github.com/Keshab1997/smart_design_kit.git
   smart_csv_whatsapp_kit:
     git:
       url: https://github.com/Keshab1997/smart_csv_whatsapp_kit.git
