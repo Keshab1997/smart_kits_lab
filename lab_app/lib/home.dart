@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart'; // ignore: deprecated_member_use
+import 'package:smart_kits_lab_app/screens/analytics_demo.dart';
 import 'package:smart_kits_lab_app/screens/app_lock_demo.dart';
 import 'package:smart_kits_lab_app/screens/bangla_demo.dart';
 import 'package:smart_kits_lab_app/screens/charts_demo.dart';
@@ -8,6 +9,7 @@ import 'package:smart_kits_lab_app/screens/help_faq_demo.dart';
 import 'package:smart_kits_lab_app/screens/onboarding_demo.dart';
 import 'package:smart_kits_lab_app/screens/pdf_export_demo.dart';
 import 'package:smart_kits_lab_app/screens/presets_demo.dart';
+import 'package:smart_kits_lab_app/screens/referral_demo.dart';
 import 'package:smart_kits_lab_app/screens/search_filter_demo.dart';
 import 'package:smart_kits_lab_app/screens/share_card_demo.dart';
 import 'package:smart_kits_lab_app/screens/state_views_demo.dart';
@@ -100,6 +102,16 @@ final List<LabDemoEntry> kLabDemos = <LabDemoEntry>[
     title: 'PIN lock',
     kit: 'smart_app_lock_kit',
     builder: (_) => const AppLockDemoScreen(),
+  ),
+  LabDemoEntry(
+    title: 'Analytics Demo',
+    kit: 'smart_analytics_kit',
+    builder: (_) => const AnalyticsDemoScreen(),
+  ),
+  LabDemoEntry(
+    title: 'Referral Demo',
+    kit: 'smart_referral_kit',
+    builder: (_) => const ReferralDemoScreen(),
   ),
 ];
 
