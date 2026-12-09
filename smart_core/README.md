@@ -1,7 +1,7 @@
 # smart_core
 
 Umbrella package for the **Smart Kits** family. One dependency, one import,
-29 Tier-1 Flutter kits.
+31 Tier-1 Flutter kits.
 
 ```yaml
 dependencies:
@@ -22,7 +22,7 @@ Every kit's public API becomes available through that single import — no
 - SDK: Dart `>=3.4.0 <4.0.0`, Flutter `>=3.22.0`
 - `publish_to: none` — this package ships by git/path, never to pub.dev
 
-## What's inside — 29 Tier-1 kits
+## What's inside — 31 Tier-1 kits
 
 | # | Kit | Umbrella export |
 |---|---|---|
@@ -30,44 +30,46 @@ Every kit's public API becomes available through that single import — no
 | 2 | `bangla_kit` | ✅ |
 | 3 | `local_vault_backup` | ✅ |
 | 4 | `smart_admin_kit` | ✅ |
-| 5 | `smart_ai_chat_kit` | ✅ |
-| 6 | `smart_app_lock_kit` | ✅ |
-| 7 | `smart_charts_stats_kit` | ✅ |
-| 8 | `smart_cloud_sync_kit` | ✅ |
-| 9 | `smart_crash_diagnostics_kit` | ✅ |
-| 10 | `smart_design_kit` | ✅ |
-| 11 | `smart_csv_whatsapp_kit` | ✅ |
-| 12 | `smart_form_inputs_kit` | ✅ |
-| 13 | `smart_game_hud_kit` | ✅ |
-| 14 | `smart_help_faq_kit` | ✅ |
-| 15 | `smart_image_prep_kit` | ✅ |
-| 16 | `smart_legal_consent_kit` | ✅ |
-| 17 | `smart_onboarding_kit` | ✅ |
-| 18 | `smart_paywall_pro_kit` | ✅ |
-| 19 | `smart_permission_kit` | ✅ |
-| 20 | `smart_pdf_export_kit` | ✅ |
-| 21 | `smart_quiz_flashcard_kit` | ✅ |
-| 22 | `smart_review_feedback` | ✅ |
-| 23 | `smart_search_filter_kit` | ✅ |
-| 24 | `smart_share_card` | ✅ |
-| 25 | `smart_state_views_kit` | ✅ |
-| 26 | `smart_streaks_gamify_kit` | ✅ |
-| 27 | `smart_supabase_kit` | ✅ |
-| 28 | `smart_upi_qr_kit` | ✅ |
-| 29 | `smart_voice_speech_kit` | ✅ |
+| 5 | `smart_analytics_kit` | ✅ |
+| 6 | `smart_ai_chat_kit` | ✅ |
+| 7 | `smart_app_lock_kit` | ✅ |
+| 8 | `smart_charts_stats_kit` | ✅ |
+| 9 | `smart_cloud_sync_kit` | ✅ |
+| 10 | `smart_crash_diagnostics_kit` | ✅ |
+| 11 | `smart_design_kit` | ✅ |
+| 12 | `smart_csv_whatsapp_kit` | ✅ |
+| 13 | `smart_form_inputs_kit` | ✅ |
+| 14 | `smart_game_hud_kit` | ✅ |
+| 15 | `smart_help_faq_kit` | ✅ |
+| 16 | `smart_image_prep_kit` | ✅ |
+| 17 | `smart_legal_consent_kit` | ✅ |
+| 18 | `smart_onboarding_kit` | ✅ |
+| 19 | `smart_paywall_pro_kit` | ✅ |
+| 20 | `smart_permission_kit` | ✅ |
+| 21 | `smart_pdf_export_kit` | ✅ |
+| 22 | `smart_quiz_flashcard_kit` | ✅ |
+| 23 | `smart_referral_kit` | ✅ |
+| 24 | `smart_review_feedback` | ✅ |
+| 25 | `smart_search_filter_kit` | ✅ |
+| 26 | `smart_share_card` | ✅ |
+| 27 | `smart_state_views_kit` | ✅ |
+| 28 | `smart_streaks_gamify_kit` | ✅ |
+| 29 | `smart_supabase_kit` | ✅ |
+| 30 | `smart_upi_qr_kit` | ✅ |
+| 31 | `smart_voice_speech_kit` | ✅ |
 
-All 29 are pulled as **git dependencies** (`https://github.com/Keshab1997/<kit>.git`,
+All 31 are pulled as **git dependencies** (`https://github.com/Keshab1997/<kit>.git`,
 no `ref` pin — each umbrella resolves to the kits' `main`). The export line for
 each one is `export 'package:<kit>/<kit>.dart';`.
 
 ## Not re-exported
 
-**No kit is hidden.** A pre-scan found zero symbol collisions across the 29
-Tier-1 libraries, and `flutter analyze` confirms it — so the barrel re-exports
+**No kit is hidden.** Zero symbol collisions across all 31 Tier-1 libraries,
+and `flutter analyze` confirms it — so the barrel re-exports
 every kit in full, with no `hide` clauses. `smart_design_kit` was verified the
 same way: `SmartTheme`, `SmartPreset`, `SmartPalette`, `SmartShape`, `SmartType`,
 `SmartBadge`, `SmartHeroHeader`, `SmartSectionTitle` and `SmartStatTile` are all
-collision-free against the other 28.
+collision-free against the other 30.
 
 **Tier-2 kits are deliberately excluded** — depend on them directly when you
 need them:
@@ -144,7 +146,7 @@ flutter test --fail-fast test/smart_core_smoke_test.dart
   the umbrella stays compatible with the kit fleet without churn. Reproducible
   builds get a `pubspec.lock` — commit it where reproducibility matters.
 - **Apps can still import a kit directly** for a narrower dependency graph; the
-  umbrella just removes the 28-line boilerplate.
+  umbrella just removes the 30-line boilerplate.
 
 ## License
 

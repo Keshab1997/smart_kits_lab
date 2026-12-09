@@ -320,8 +320,8 @@ def snippet_for(app: dict, found: dict) -> list:
         lines.append("    path: smart_core")
     else:
         lines += ["    git:",
-                  "      url: https://github.com/Keshab1997/smart_core.git",
-                  "      ref: main"]
+                  "      url: https://github.com/Keshab1997/smart_kits_lab.git",
+                  "      path: smart_core"]
     lines += ["```", ""]
 
     if not t1:

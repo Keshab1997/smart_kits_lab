@@ -25,9 +25,9 @@ once, in CI — before any app sees it.
 
 - **Tier-1 → `smart_core`**: pure Dart or light shared plugins
   (`shared_preferences`, `url_launcher`, `http`, `crypto`, `package_info_plus`,
-  `in_app_review`, `pdf`, `qr`, `image`). **31 kits** — 29 already re-exported
-  by `smart_core`, with `smart_analytics_kit` and `smart_referral_kit` pinned
-  but not yet imported (see the `in_smart_core` column in
+  `in_app_review`, `pdf`, `qr`, `image`). **31 kits** — every one re-exported
+  by `smart_core` behind the single `package:smart_core/smart_core.dart`
+  import (see the `in_smart_core` column in
   [VERSION_CATALOG.md](VERSION_CATALOG.md)).
 - **Tier-2 → app-level**: needs Android/iOS platform config — **6 kits**:
   `admin_api_key_manager`, `smart_ad_kit`, `smart_app_updater_kit`,

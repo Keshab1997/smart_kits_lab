@@ -18,7 +18,7 @@ Registry source: `tool/kit_pins.json`. Umbrella: `smart_core` 0.1.0 — 31 Tier-
 | `local_vault_backup` | `Keshab1997/local_vault_backup` | 1 | light | 0.1.0 | yes |
 | `smart_admin_kit` | `Keshab1997/smart_admin_kit` | 1 | light | 0.1.0 | yes |
 | `smart_ai_chat_kit` | `Keshab1997/smart_ai_chat_kit` | 1 | light | 0.1.0 | yes |
-| `smart_analytics_kit` | `Keshab1997/smart_analytics_kit` | 1 | light | 0.1.0 | no |
+| `smart_analytics_kit` | `Keshab1997/smart_analytics_kit` | 1 | light | 0.1.0 | yes |
 | `smart_app_lock_kit` | `Keshab1997/smart_app_lock_kit` | 1 | light | 0.1.0 | yes |
 | `smart_charts_stats_kit` | `Keshab1997/smart_charts_stats_kit` | 1 | pure | 0.1.0 | yes |
 | `smart_cloud_sync_kit` | `Keshab1997/smart_cloud_sync_kit` | 1 | light | 0.1.0 | yes |
@@ -35,7 +35,7 @@ Registry source: `tool/kit_pins.json`. Umbrella: `smart_core` 0.1.0 — 31 Tier-
 | `smart_pdf_export_kit` | `Keshab1997/smart_pdf_export_kit` | 1 | light | 0.1.0 | yes |
 | `smart_permission_kit` | `Keshab1997/smart_permission_kit` | 1 | light | 0.1.0 | yes |
 | `smart_quiz_flashcard_kit` | `Keshab1997/smart_quiz_flashcard_kit` | 1 | light | 0.1.0 | yes |
-| `smart_referral_kit` | `Keshab1997/smart_referral_kit` | 1 | light | 0.1.0 | no |
+| `smart_referral_kit` | `Keshab1997/smart_referral_kit` | 1 | light | 0.1.0 | yes |
 | `smart_review_feedback` | `Keshab1997/smart_review_feedback` | 1 | light | 0.1.0 | yes |
 | `smart_search_filter_kit` | `Keshab1997/smart_search_filter_kit` | 1 | light | 0.1.0 | yes |
 | `smart_share_card` | `Keshab1997/smart_share_card` | 1 | pure | 0.1.0 | yes |
@@ -66,4 +66,4 @@ Registry source: `tool/kit_pins.json`. Umbrella: `smart_core` 0.1.0 — 31 Tier-
 - deps_class `pure`: 7
 - deps_class `light`: 24
 - deps_class `platform`: 6
-- Tier-1 pinned into `smart_core`: 29/31
+- Tier-1 pinned into `smart_core`: 31/31

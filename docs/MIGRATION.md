@@ -1,7 +1,7 @@
 # Migration guide — individual kits → `smart_core`
 
-`smart_core` is the umbrella package for the **28 Tier-1 kits**. Depending on it
-replaces up to 28 separate `git:` dependencies with one line and one import.
+`smart_core` is the umbrella package for the **31 Tier-1 kits**. Depending on it
+replaces up to 31 separate `git:` dependencies with one line and one import.
 
 This guide moves an app from per-kit dependencies to the umbrella. It is
 mechanical: swap the dependency block, rewrite imports, run the gate.
@@ -41,7 +41,7 @@ dependencies:
     git:
       url: https://github.com/Keshab1997/smart_state_views_kit
       ref: main
-  # ... up to 28 of these
+  # ... up to 31 of these
 
   # Tier-2 kits stay direct — see §3
   smart_notify_kit:
@@ -60,11 +60,11 @@ dependencies:
   flutter:
     sdk: flutter
 
-  # All 28 Tier-1 kits, re-exported
+  # All 31 Tier-1 kits, re-exported
   smart_core:
     git:
-      url: https://github.com/Keshab1997/smart_core
-      ref: main
+      url: https://github.com/Keshab1997/smart_kits_lab.git
+      path: smart_core
 
   # Tier-2 kits stay direct — see §3
   smart_notify_kit:
@@ -115,7 +115,7 @@ import 'package:smart_core/smart_core.dart';
 | `package:app_pulse_kit/app_pulse_kit.dart` | `package:smart_core/smart_core.dart` |
 | `package:bangla_kit/bangla_kit.dart` | `package:smart_core/smart_core.dart` |
 | `package:local_vault_backup/local_vault_backup.dart` | `package:smart_core/smart_core.dart` |
-| `package:smart_*_kit/smart_*_kit.dart` (any Tier-1, 28 total) | `package:smart_core/smart_core.dart` |
+| `package:smart_*_kit/smart_*_kit.dart` (any Tier-1, 31 total) | `package:smart_core/smart_core.dart` |
 | `package:smart_review_feedback/smart_review_feedback.dart` | `package:smart_core/smart_core.dart` |
 | `package:smart_share_card/smart_share_card.dart` | `package:smart_core/smart_core.dart` |
 
@@ -202,7 +202,7 @@ rg -n "Keshab1997/(app_pulse_kit|bangla_kit|local_vault_backup|smart_[a-z_]+)" \
 (cd lab_app   && flutter pub get && flutter test --fail-fast)
 ```
 
-- [ ] `tool/kit_pins.json` has **34** entries (28 Tier-1 + 6 Tier-2), sorted by
+- [ ] `tool/kit_pins.json` has **37** entries (31 Tier-1 + 6 Tier-2), sorted by
       tier then package, versions matching upstream `pubspec.yaml`.
 - [ ] `VERSION_CATALOG.md` regenerated in the same commit as any pin change.
 - [ ] `python3 tool/compat_check.py` exits **0** (checks (c)/(d) must print

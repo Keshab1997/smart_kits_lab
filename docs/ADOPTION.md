@@ -81,8 +81,8 @@ _No Keshab1997 kit git dependency in `pubspec.yaml`._
 dependencies:
   smart_core:
     git:
-      url: https://github.com/Keshab1997/smart_core.git
-      ref: main
+      url: https://github.com/Keshab1997/smart_kits_lab.git
+      path: smart_core
 ```
 
 No individual kit dependency block to delete — the `smart_core` line above is additive.
@@ -159,8 +159,8 @@ _No Keshab1997 kit git dependency in `pubspec.yaml`._
 dependencies:
   smart_core:
     git:
-      url: https://github.com/Keshab1997/smart_core.git
-      ref: main
+      url: https://github.com/Keshab1997/smart_kits_lab.git
+      path: smart_core
 ```
 
 No individual kit dependency block to delete — the `smart_core` line above is additive.

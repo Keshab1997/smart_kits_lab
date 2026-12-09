@@ -3,6 +3,14 @@
 All notable changes to `smart_core` are documented here. This package follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+
+- **`smart_analytics_kit` and `smart_referral_kit` joined the umbrella**
+  (kit count 29 → 31): full re-exports, no `hide` clauses — `flutter analyze`
+  confirms zero symbol collisions across all 31 Tier-1 libraries.
+
 ## 0.1.0 — 2026-12-08
 
 First release. Umbrella package for the Smart Kits fleet.
@@ -45,7 +53,7 @@ First release. Umbrella package for the Smart Kits fleet.
 ### Notes
 
 - `publish_to: none` — distributed by git/path only.
-- **Zero exports hidden**: no symbol collisions were found across the 28
+- **Zero exports hidden**: no symbol collisions were found across the 29
   Tier-1 libraries.
 - **Tier-2 kits intentionally excluded** (`admin_api_key_manager`,
   `smart_ad_kit`, `smart_app_updater_kit`, `smart_firebase_kit`,

@@ -2,7 +2,7 @@
 
 `smart_kits_lab_app` is the end-to-end proof that the `smart_core` umbrella
 works: one Flutter app, **one import** (`package:smart_core/smart_core.dart`)
-per screen, and 13 working Tier-1 kit demos.
+per screen, and 16 working Tier-1 kit demos.
 
 ## Rules this package follows
 
@@ -17,7 +17,7 @@ per screen, and 13 working Tier-1 kit demos.
   code paths or tests. Action buttons (Export PNG, PDF export, UPI pay/share,
   PIN setup, policy sheet) render but are never invoked by the smoke test.
 
-## Demo screens (14)
+## Demo screens (16)
 
 | Card | Kit | Key widget |
 |---|---|---|
@@ -35,6 +35,8 @@ per screen, and 13 working Tier-1 kit demos.
 | UPI QR | `smart_upi_qr_kit` | `UpiPaymentCard` / `UpiQrMatrixView` |
 | Consent sheet | `smart_legal_consent_kit` | `LegalSettingsSection` / `DomainDisclaimerBanner` |
 | PIN lock | `smart_app_lock_kit` | `AppLockSettingsTile` |
+| Analytics | `smart_analytics_kit` | session/funnel stats + event timeline (mock preview) |
+| Referral | `smart_referral_kit` | invite-code card + referral ledger (mock preview) |
 
 No substitutions were needed — every demo from the brief is implemented.
 

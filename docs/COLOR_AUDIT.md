@@ -1,9 +1,9 @@
 <!-- GENERATED FILE — do not edit by hand. Regenerate with:
      python3 tool/color_audit.py -->
 
-# COLOR_AUDIT — hardcoded colours in the 35 kits
+# COLOR_AUDIT — hardcoded colours in the 37 kits
 
-**0 hardcoded literals** across `35` scanned kits · **35/35 clean** · 0 fetch failures
+**0 hardcoded literals** across `37` scanned kits · **37/37 clean** · 0 fetch failures
 
 ## What this checks
 
@@ -31,6 +31,7 @@ Sorted **worst first** — the top of the table is the theming backlog.
 | `local_vault_backup` | 1 | **0** | 8 | 0 |
 | `smart_admin_kit` | 1 | **0** | 8 | 0 |
 | `smart_ai_chat_kit` | 1 | **0** | 6 | 0 |
+| `smart_analytics_kit` | 1 | **0** | 7 | 0 |
 | `smart_app_lock_kit` | 1 | **0** | 8 | 0 |
 | `smart_charts_stats_kit` | 1 | **0** | 4 | 0 |
 | `smart_cloud_sync_kit` | 1 | **0** | 6 | 0 |
@@ -47,6 +48,7 @@ Sorted **worst first** — the top of the table is the theming backlog.
 | `smart_pdf_export_kit` | 1 | **0** | 6 | 0 |
 | `smart_permission_kit` | 1 | **0** | 5 | 0 |
 | `smart_quiz_flashcard_kit` | 1 | **0** | 5 | 0 |
+| `smart_referral_kit` | 1 | **0** | 7 | 0 |
 | `smart_review_feedback` | 1 | **0** | 9 | 1 |
 | `smart_search_filter_kit` | 1 | **0** | 6 | 0 |
 | `smart_share_card` | 1 | **0** | 5 | 1 |
@@ -68,4 +70,4 @@ No hardcoded colour literals found — every scanned kit is theme-ready.
 
 ---
 
-Scanned 249 files, exempted 9. Report-only: this tool always exits 0. Generated alongside [KIT_INDEX.md](KIT_INDEX.md) (API), [KIT_HEALTH.md](KIT_HEALTH.md) (hygiene) and [ADOPTION.md](ADOPTION.md) (app adoption).
+Scanned 263 files, exempted 9. Report-only: this tool always exits 0. Generated alongside [KIT_INDEX.md](KIT_INDEX.md) (API), [KIT_HEALTH.md](KIT_HEALTH.md) (hygiene) and [ADOPTION.md](ADOPTION.md) (app adoption).
