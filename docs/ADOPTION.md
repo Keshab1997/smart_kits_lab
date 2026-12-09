@@ -3,7 +3,7 @@
 
 # ADOPTION — kit → `smart_core` migration status
 
-Fetchable **18/20** · migrated **2** · smart_core-ready **1** · tier2-only **2**
+Fetchable **18/20** · migrated **3** · smart_core-ready **0** · tier2-only **2**
 
 Scanned from `tool/app_inventory.json` · classified against `tool/kit_pins.json` (29 Tier-1 + 6 Tier-2 pins) · step-by-step instructions in [MIGRATION.md](MIGRATION.md).
 
@@ -12,7 +12,7 @@ Scanned from `tool/app_inventory.json` · classified against `tool/kit_pins.json
 | app | branch | verdict | on smart_core | kit deps left | tier-1 | tier-2 | unknown | keep direct |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `khoroch-diary` | `main` | **MIGRATED** | yes | 0 | 0 | 0 | 0 | 0 |
-| `ai-teacher` | `main` | **SMART_CORE_READY** | – | 24 | 22 | 2 | 0 | 1 |
+| `ai-teacher` | `main` | **MIGRATED** | yes | 2 | 0 | 2 | 0 | 1 |
 | `karmopath` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 | 0 |
 | `quizbaaz` | `main` | **TIER2_ONLY** | – | 2 | 0 | 2 | 0 | 0 |
 | `SpeakEasy` | `main` | **NO_KITS** | – | 0 | 0 | 0 | 0 | 0 |
@@ -48,78 +48,19 @@ _Already on `smart_core` — 0 leftover Tier-1 kit deps._
 
 Nothing to paste — the umbrella is already a dependency. Remaining kit deps above still resolve directly (Tier-2 keeps them for native setup; leftover Tier-1 entries can be deleted).
 
-### `ai-teacher` — **SMART_CORE_READY**
+### `ai-teacher` — **MIGRATED**
 
 `https://raw.githubusercontent.com/Keshab1997/ai-teacher/main/pubspec.yaml`
+
+_Already on `smart_core` — 0 leftover Tier-1 kit deps._
 
 | package | source | action | ref |
 | --- | --- | --- | --- |
 | `ai_key_hub_client` | `Keshab1997/ai_key_hub` (`client_dart`) | hub client — keep direct | `main` |
-| `app_pulse_kit` | `Keshab1997/app_pulse_kit` | migrates to smart_core | `main` |
-| `bangla_kit` | `Keshab1997/bangla_kit` | migrates to smart_core | `main` |
-| `local_vault_backup` | `Keshab1997/local_vault_backup` | migrates to smart_core | `main` |
-| `smart_ai_chat_kit` | `Keshab1997/smart_ai_chat_kit` | migrates to smart_core | `main` |
 | `smart_app_updater_kit` | `Keshab1997/smart_app_updater_kit` | stays direct | `main` |
-| `smart_charts_stats_kit` | `Keshab1997/smart_charts_stats_kit` | migrates to smart_core | `main` |
-| `smart_cloud_sync_kit` | `Keshab1997/smart_cloud_sync_kit` | migrates to smart_core | `main` |
-| `smart_crash_diagnostics_kit` | `Keshab1997/smart_crash_diagnostics_kit` | migrates to smart_core | `main` |
-| `smart_help_faq_kit` | `Keshab1997/smart_help_faq_kit` | migrates to smart_core | `main` |
-| `smart_image_prep_kit` | `Keshab1997/smart_image_prep_kit` | migrates to smart_core | `main` |
-| `smart_legal_consent_kit` | `Keshab1997/smart_legal_consent_kit` | migrates to smart_core | `main` |
 | `smart_notify_kit` | `Keshab1997/smart_notify_kit` | stays direct | `main` |
-| `smart_onboarding_kit` | `Keshab1997/smart_onboarding_kit` | migrates to smart_core | `main` |
-| `smart_paywall_pro_kit` | `Keshab1997/smart_paywall_pro_kit` | migrates to smart_core | `main` |
-| `smart_pdf_export_kit` | `Keshab1997/smart_pdf_export_kit` | migrates to smart_core | `main` |
-| `smart_permission_kit` | `Keshab1997/smart_permission_kit` | migrates to smart_core | `main` |
-| `smart_quiz_flashcard_kit` | `Keshab1997/smart_quiz_flashcard_kit` | migrates to smart_core | `main` |
-| `smart_review_feedback` | `Keshab1997/smart_review_feedback` | migrates to smart_core | `main` |
-| `smart_search_filter_kit` | `Keshab1997/smart_search_filter_kit` | migrates to smart_core | `main` |
-| `smart_share_card` | `Keshab1997/smart_share_card` | migrates to smart_core | `main` |
-| `smart_state_views_kit` | `Keshab1997/smart_state_views_kit` | migrates to smart_core | `main` |
-| `smart_streaks_gamify_kit` | `Keshab1997/smart_streaks_gamify_kit` | migrates to smart_core | `main` |
-| `smart_supabase_kit` | `Keshab1997/smart_supabase_kit` | migrates to smart_core | `main` |
-| `smart_voice_speech_kit` | `Keshab1997/smart_voice_speech_kit` | migrates to smart_core | `main` |
 
-```yaml
-dependencies:
-  smart_core:
-    git:
-      url: https://github.com/Keshab1997/smart_core.git
-      ref: main
-```
-
-Delete these 22 Tier-1 blocks (now covered by `smart_core`):
-
-```yaml
-  app_pulse_kit:  # Keshab1997/app_pulse_kit
-  bangla_kit:  # Keshab1997/bangla_kit
-  local_vault_backup:  # Keshab1997/local_vault_backup
-  smart_ai_chat_kit:  # Keshab1997/smart_ai_chat_kit
-  smart_charts_stats_kit:  # Keshab1997/smart_charts_stats_kit
-  smart_cloud_sync_kit:  # Keshab1997/smart_cloud_sync_kit
-  smart_crash_diagnostics_kit:  # Keshab1997/smart_crash_diagnostics_kit
-  smart_help_faq_kit:  # Keshab1997/smart_help_faq_kit
-  smart_image_prep_kit:  # Keshab1997/smart_image_prep_kit
-  smart_legal_consent_kit:  # Keshab1997/smart_legal_consent_kit
-  smart_onboarding_kit:  # Keshab1997/smart_onboarding_kit
-  smart_paywall_pro_kit:  # Keshab1997/smart_paywall_pro_kit
-  smart_pdf_export_kit:  # Keshab1997/smart_pdf_export_kit
-  smart_permission_kit:  # Keshab1997/smart_permission_kit
-  smart_quiz_flashcard_kit:  # Keshab1997/smart_quiz_flashcard_kit
-  smart_review_feedback:  # Keshab1997/smart_review_feedback
-  smart_search_filter_kit:  # Keshab1997/smart_search_filter_kit
-  smart_share_card:  # Keshab1997/smart_share_card
-  smart_state_views_kit:  # Keshab1997/smart_state_views_kit
-  smart_streaks_gamify_kit:  # Keshab1997/smart_streaks_gamify_kit
-  smart_supabase_kit:  # Keshab1997/smart_supabase_kit
-  smart_voice_speech_kit:  # Keshab1997/smart_voice_speech_kit
-```
-
-Keep 1 hub-client dep as-is — infrastructure, not a kit; `smart_core` never re-exports it:
-
-```yaml
-  ai_key_hub_client:  # Keshab1997/ai_key_hub (path: client_dart) — hub client — keep direct
-```
+Nothing to paste — the umbrella is already a dependency. Remaining kit deps above still resolve directly (Tier-2 keeps them for native setup; leftover Tier-1 entries can be deleted).
 
 ### `karmopath` — **NO_KITS**
 
