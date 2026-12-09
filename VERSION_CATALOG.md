@@ -23,7 +23,7 @@ Registry source: `tool/kit_pins.json`. Umbrella: `smart_core` 0.1.0 — 29 Tier-
 | `smart_cloud_sync_kit` | `Keshab1997/smart_cloud_sync_kit` | 1 | light | 0.1.0 | yes |
 | `smart_crash_diagnostics_kit` | `Keshab1997/smart_crash_diagnostics_kit` | 1 | light | 0.1.0 | yes |
 | `smart_csv_whatsapp_kit` | `Keshab1997/smart_csv_whatsapp_kit` | 1 | pure | 0.1.0 | yes |
-| `smart_design_kit` | `Keshab1997/smart_design_kit` | 1 | pure | 0.2.0 | no |
+| `smart_design_kit` | `Keshab1997/smart_design_kit` | 1 | pure | 0.2.0 | yes |
 | `smart_form_inputs_kit` | `Keshab1997/smart_form_inputs_kit` | 1 | pure | 0.1.0 | yes |
 | `smart_game_hud_kit` | `Keshab1997/smart_game_hud_kit` | 1 | light | 0.1.0 | yes |
 | `smart_help_faq_kit` | `Keshab1997/smart_help_faq_kit` | 1 | light | 0.1.0 | yes |
@@ -64,4 +64,4 @@ Registry source: `tool/kit_pins.json`. Umbrella: `smart_core` 0.1.0 — 29 Tier-
 - deps_class `pure`: 7
 - deps_class `light`: 22
 - deps_class `platform`: 6
-- Tier-1 pinned into `smart_core`: 28/29
+- Tier-1 pinned into `smart_core`: 29/29
