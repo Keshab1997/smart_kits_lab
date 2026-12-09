@@ -17,10 +17,11 @@ per screen, and 13 working Tier-1 kit demos.
   code paths or tests. Action buttons (Export PNG, PDF export, UPI pay/share,
   PIN setup, policy sheet) render but are never invoked by the smoke test.
 
-## Demo screens (13)
+## Demo screens (14)
 
 | Card | Kit | Key widget |
 |---|---|---|
+| Design presets | `smart_design_kit` | `SmartTheme` / `SmartPreset` / `SmartBadge` / `SmartStatTile` |
 | Onboarding | `smart_onboarding_kit` | `SmartOnboardingFlow` |
 | Help & FAQ | `smart_help_faq_kit` | `HelpCenterScreen` |
 | State views | `smart_state_views_kit` | `SmartSkeletonList` / `SmartEmptyStateView` / `SmartErrorRetryView` |
@@ -36,6 +37,14 @@ per screen, and 13 working Tier-1 kit demos.
 | PIN lock | `smart_app_lock_kit` | `AppLockSettingsTile` |
 
 No substitutions were needed — every demo from the brief is implemented.
+
+**Design presets** (`lib/screens/presets_demo.dart`) shows all four
+`smart_design_kit` presets — `azure`, `leaf`, `noir`, `pop` — side by side in one
+scrollable screen, each wrapped in its own `Theme(data: SmartTheme.light(…))`
+card (palette swatch row, `SmartBadge`, `SmartStatTile`, `SmartSectionTitle`)
+plus a `SmartTheme.dark(…)` strip. It imports **only**
+`package:smart_core/smart_core.dart`, proving the whole design system travels
+through the umbrella rather than a direct kit dependency.
 
 ## Checks
 

@@ -7,6 +7,7 @@ import 'package:smart_kits_lab_app/screens/form_inputs_demo.dart';
 import 'package:smart_kits_lab_app/screens/help_faq_demo.dart';
 import 'package:smart_kits_lab_app/screens/onboarding_demo.dart';
 import 'package:smart_kits_lab_app/screens/pdf_export_demo.dart';
+import 'package:smart_kits_lab_app/screens/presets_demo.dart';
 import 'package:smart_kits_lab_app/screens/search_filter_demo.dart';
 import 'package:smart_kits_lab_app/screens/share_card_demo.dart';
 import 'package:smart_kits_lab_app/screens/state_views_demo.dart';
@@ -30,6 +31,11 @@ class LabDemoEntry {
 /// Every demo the lab ships. The offline smoke test iterates this list to
 /// assert the card list and to open each screen in turn.
 final List<LabDemoEntry> kLabDemos = <LabDemoEntry>[
+  LabDemoEntry(
+    title: 'Design presets',
+    kit: 'smart_design_kit',
+    builder: (_) => const PresetsDemoScreen(),
+  ),
   LabDemoEntry(
     title: 'Onboarding',
     kit: 'smart_onboarding_kit',

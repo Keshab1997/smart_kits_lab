@@ -13,7 +13,7 @@ void main() {
     // network, fully offline.
     SharedPreferences.setMockInitialValues(<String, Object>{});
 
-    // Tall portrait surface so all 13 home cards are onstage at once.
+    // Tall portrait surface so all home cards are onstage at once.
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -37,6 +37,33 @@ void main() {
     }
 
     // Open every demo screen from its card and assert key kit widgets.
+
+    await _open(tester, 'Design presets');
+    // One section per preset, each headed "<Label> preset".
+    for (final preset in SmartPreset.values) {
+      expect(
+        find.text('${preset.label} preset'),
+        findsOneWidget,
+        reason: '${preset.name} section title',
+      );
+    }
+    // Every preset section renders its own card + title widget, so the counts
+    // scale with the preset list rather than being hard-coded.
+    final presetCount = SmartPreset.values.length;
+    expect(presetCount, 4);
+    expect(find.byType(SmartSectionTitle), findsNWidgets(presetCount));
+    expect(find.byType(SmartBadge), findsNWidgets(presetCount * 4));
+    expect(find.byType(SmartStatTile), findsNWidgets(presetCount));
+    // Both SmartTheme factories are exercised: each section has a light card
+    // and a dark strip labelled with its preset name.
+    for (final preset in SmartPreset.values) {
+      expect(
+        find.textContaining('SmartTheme.dark(preset: ${preset.name})'),
+        findsOneWidget,
+        reason: '${preset.name} dark strip',
+      );
+    }
+    await _back(tester);
 
     await _open(tester, 'Onboarding');
     expect(find.byType(SmartOnboardingFlow), findsOneWidget);
